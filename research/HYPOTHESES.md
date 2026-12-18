@@ -78,3 +78,33 @@ On real data there is no true model, so no oracle. The ridge reference is a lear
 By the registered criteria: T1 holds in 3 of 3 seeds (model-failure share 0.70 to 0.92). T2 holds in 2 of 3 seeds (trust at age 9+ 0.27, 0.21, 0.12). T3 is falsified in 3 of 3 seeds ("how old" probe 0.56 to 0.57): the transformer also drops the age. T4 holds in 2 of 3 seeds (0.26, 0.16, 0.11). R1 holds in 2 of 3 stations (0.66, 0.74, 0.48). R2 holds in 3 of 3 stations: the reference trust falls from age 0 to 9+, the GRU trust rises.
 
 Not registered, reported as description: transformer attention from the last token is close to uniform (0.036 to 0.059 per step) and does not change with age. On real data the GRU error on stale windows is only 1% to 11% above the ridge reference.
+
+## Step 2 (2026-12-18): a fix in the input, and intervals that say when to distrust the forecast
+
+Written before running E10 and E11, after two small pilots on dev (persistence with a decayed fill, and conformal intervals with blocks in both calibration and evaluation). The falsifiers are fixed here. Steps 1 to 1c showed that the forecaster does not discount a held value by its age, and that training changes do not teach it. Step 2 asks two questions. First, if the discount is put into the input, does the error on stale windows go away? Second, can we at least say when a forecast is unreliable, with a coverage guarantee, without retraining?
+
+Decayed fill: for each sensor j, the filled value is `mean_j + r_j(age) * (last_j - mean_j)`, where `r_j` is the autocorrelation of sensor j on train observations (pairs where both readings are observed) and `mean_j` is the train mean. It has no learned parameters and uses only past readings. At age 0 it is the starter input. The GRU is trained on scatter windows only, with the starter budget (12 x 1600), the same 5 inits and the same minibatch order. The method frozen for a later final run is this all-sensor arm. A second arm decays sensor 0 only; it is a description, not a method.
+
+Age-conditional conformal: split conformal on the absolute error of a frozen forecaster, with one quantile per sensor-0 age bin at the origin (0, 1-2, 3+). Calibration and evaluation use the two halves of dev in time (cross-fit, no shared readings or targets). Calibration windows use the scatter mask, and the augmented pool adds the same windows under outages of length 4 and 16 (25% per sensor, as `impose` does with length 8). Evaluation uses the scatter mask and the 8-step block mask, so the block pattern is never seen in calibration. Target coverage 0.90.
+
+| ID | Claim | Falsified if |
+|---|---|---|
+| H7 (method) | Decayed fill on all sensors removes most of the stale-origin excess of the scatter-trained GRU. The excess is the dev block MSE minus the 24-step window-oracle MSE on the same windows, for age0 >= 3. | The decayed-fill GRU removes < 50% of the starter GRU's stale excess in 2 of 3 seeds. |
+| H7m (mechanism) | With decayed fill, the trust in the last real sensor-0 reading falls with age, although the GRU never trained on blocks. Trust is the forecast change per unit change of that reading, passed through the fill. | Trust at age 9+ >= 0.15 in 2 of 3 seeds. |
+| C1 | Marginal conformal with scatter calibration undercovers the stale block windows. | Coverage at age0 >= 3 under the block mask >= 0.85 in 2 of 3 seeds. |
+| C2 | Age-conditional conformal with the augmented pool holds coverage on a block pattern it never saw. | Coverage at age0 >= 3 < 0.85 in 2 of 3 seeds, or overall coverage outside 0.87 to 0.93 under the scatter or the block mask in 2 of 3 seeds. |
+| C3 | Augmentation alone (one marginal quantile from the augmented pool) does not fix the stale windows. | Coverage at age0 >= 3 under the block mask >= 0.85 in 2 of 3 seeds. |
+
+C1 to C3 are tested on the starter GRU. The same intervals on the decayed-fill GRU are reported as description.
+
+Limits registered for the final run (test partition, not run in Step 2). The value mask hides high readings, so a gap itself says the value is high. Pulling a held value toward the mean then goes the wrong way, and the residuals given age differ from those on random outages.
+
+| ID | Prediction | Falsified if |
+|---|---|---|
+| L1 | Under the value mask, the stale-window (age0 >= 3) MSE gain of the decayed-fill GRU over the starter GRU is at most half its gain under the block mask on the same test period. | Gain ratio > 0.5 in 2 of 3 seeds. |
+| L2 | Under the value mask, age-conditional coverage at age0 >= 3 falls below 0.85, while under the block mask on the same test period it stays >= 0.85. | Both parts do not hold in 2 of 3 seeds. |
+
+| ID | Tests | Design |
+|---|---|---|
+| E10 | H7, H7m | Persistence, decayed persistence, starter GRU, GRU with age input, GRU with decayed fill on sensor 0 only, GRU with decayed fill on all sensors, window Kalman (reference). Same dev windows. Stale and fresh excess, block-minus-scatter gap, trust by age. |
+| E11 | C1-C3 | 2 x 2 design: one quantile or one per age bin, scatter pool or augmented pool. Starter GRU and decayed-fill GRU, each init calibrated separately. Coverage and width by age bin, plus 10 extra block-mask draws for more distinct outages. |
