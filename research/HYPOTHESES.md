@@ -108,3 +108,16 @@ Limits registered for the final run (test partition, not run in Step 2). The val
 |---|---|---|
 | E10 | H7, H7m | Persistence, decayed persistence, starter GRU, GRU with age input, GRU with decayed fill on sensor 0 only, GRU with decayed fill on all sensors, window Kalman (reference). Same dev windows. Stale and fresh excess, block-minus-scatter gap, trust by age. |
 | E11 | C1-C3 | 2 x 2 design: one quantile or one per age bin, scatter pool or augmented pool. Starter GRU and decayed-fill GRU, each init calibrated separately. Coverage and width by age bin, plus 10 extra block-mask draws for more distinct outages. |
+
+### Step 2 post-hoc additions (2026-12-18, written after the first E10 run)
+
+These analyses were added after seeing results. They do not change the falsifiers above.
+
+- E10: a 24-step window oracle that uses sensor 0 only, on the same stale windows. It asks whether the error that decayed fill leaves is information from the other sensors.
+- E10: the stale excess minus the fresh excess, per arm. It asks how much of the stale excess is age-independent model error, which a change of the fill cannot remove.
+
+### Step 2 verdicts (2026-12-18, after E10 and E11)
+
+By the registered criteria: H7 is falsified in 2 of 3 seeds. Decayed fill removes 0.70, 0.04 and 0.15 of the stale excess. H7m holds in 3 of 3 seeds: trust at age 9+ is 0.06, 0.05 and -0.00. C1 holds in 2 of 3 seeds (marginal coverage at age 3+ is 0.80, 0.88, 0.83). C2 holds in 3 of 3 seeds (age-conditional coverage at age 3+ is 0.85, 0.96, 0.91; overall coverage 0.88 to 0.91 under both masks). C3 holds in 2 of 3 seeds (0.79, 0.89, 0.84). L1 and L2 are not tested: the final run has not been done.
+
+Not registered, reported as description: the fresh excess is 0.16, 0.76 and 0.61 of the stale excess of the starter GRU. Stale excess minus fresh excess falls by 0.85, 0.08 and 0.28 with decayed fill. Decaying only sensor 0 removes 0.63, 0.11 and 0.07 of the stale excess, so decaying the other sensors does not explain seed 941.
