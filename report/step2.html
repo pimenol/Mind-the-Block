@@ -1,0 +1,350 @@
+<title>Stale-Fill Trust: Step 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (about 70ch) with wide figures and tables that scroll inside their own box. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --fg: #15181d; --fg2: #4a5160; --muted: #6b7280; --rule: #dde1e8; --grid: #e7eaf0;
+  --accent: #1f5fae; --chip-ok: #e3f1e6; --chip-ok-fg: #1d5b2b; --chip-no: #f8e4e2; --chip-no-fg: #8a2620;
+  --chip-mid: #fbf0d9; --chip-mid-fg: #7a5200;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+main { max-width: 980px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+main > * { min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 650; }
+h2 { font-size: 1.6rem; font-weight: 650; padding-top: 18px; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; font-weight: 650; }
+p { margin: 0; } section { display: grid; gap: 14px; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--fg2); max-width: 66ch; }
+.claim { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.claim strong { color: var(--accent); }
+code, .num { font-family: var(--mono); font-size: .9em; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.tablewrap, .svgwrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--fg2); background: var(--panel); position: sticky; top: 0; }
+td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+td.wrap, th.wrap { white-space: normal; text-align: left; min-width: 16ch; }
+td .d { display: block; color: var(--muted); font-size: .78rem; }
+.verdicts td { vertical-align: top; }
+.chip { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
+.chip.ok { background: var(--chip-ok); color: var(--chip-ok-fg); }
+.chip.no { background: var(--chip-no); color: var(--chip-no-fg); }
+.chip.mid { background: var(--chip-mid); color: var(--chip-mid-fg); }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+figure.chart { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-weight: 600; font-size: .92rem; }
+svg { width: 100%; height: auto; display: block; min-width: 380px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .tick { fill: var(--muted); font: 11px var(--mono); }
+svg .axis { fill: var(--fg2); font: 11.5px var(--body); }
+svg .dlabel { fill: var(--fg2); font: 11.5px var(--body); }
+svg .pt { stroke: var(--panel); stroke-width: 2; cursor: default; }
+svg circle.pt:hover, svg rect.pt:hover { stroke: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--fg2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.note { font-size: .88rem; color: var(--muted); max-width: 78ch; }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; }
+.steps li { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+.steps li b { font-family: var(--display); font-size: 1.05rem; }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font: .84rem/1.5 var(--mono); margin: 0; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; border-radius: 4px; z-index: 20; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg .glabel { fill: var(--fg2); font: 12px var(--body); }
+svg .cell-obs { fill: var(--grid); }
+svg .cell-miss { fill: var(--s2); }
+svg .origin { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .outage { fill: var(--s2); opacity: .10; }
+svg .truth { fill: none; stroke: var(--muted); stroke-width: 2; }
+svg .filled { fill: none; stroke: var(--s2); stroke-width: 3; }
+svg .obs { fill: var(--s1); stroke: var(--panel); stroke-width: 1.5; }
+svg .target { fill: none; stroke: var(--fg); stroke-width: 2; }
+.legend i.k-obs { background: var(--s1); } .legend i.k-miss { background: var(--s2); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: .88rem; }
+.toc a { text-decoration: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 4px 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .big { font: 650 1.9rem/1.1 var(--display); color: var(--accent); }
+.tile .lab { font-size: .88rem; color: var(--fg2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 1.05rem; }
+.card .id { font: 600 .78rem/1 var(--mono); color: var(--muted); }
+.card p { font-size: .93rem; }
+.card .test { color: var(--fg2); font-size: .88rem; }
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .93rem; max-width: 78ch; margin: 0; }
+.terms dt { font-weight: 600; } .terms dd { margin: 0; color: var(--fg2); }
+.result { display: grid; gap: 12px; }
+.result h3 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+details { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; }
+details > summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: 10px; }
+details .tablewrap { margin-bottom: 10px; }
+.wtable td, .wtable th { white-space: normal; text-align: left; vertical-align: top; }
+svg .ref { stroke: var(--fg2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+th .d { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+section > details { min-width: 0; }
+.formula { font: 500 1rem/1.4 var(--mono); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; }
+</style>
+
+<main>
+<header style="display:grid;gap:14px">
+  <p class="eyebrow">Project 04 · Step 2 · synthetic six-sensor data · dev data only · final test not run</p>
+  <h1>Step 2: a fix in the input, and intervals that flag old values</h1>
+  <p class="lede">Step 1 found that the GRU trusts an old sensor-0 value as much as a fresh one. Step 2 tries two responses. The first puts the age discount into the input. The second does not change the model. It widens the error bars when the value is old.</p>
+  <nav class="toc"><a href="#question">1. Question</a><a href="#methods">2. Methods and claims</a><a href="#fill">3. Decayed fill</a><a href="#intervals">4. Intervals</a><a href="#limits">5. Limits for the final run</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a></nav>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="big">1 of 3</span><span class="lab">seeds where decayed fill removes at least half of the stale-window error. The claim needed 2 of 3, so it is rejected.</span></div>
+  <div class="tile"><span class="big">0.21 → 0.04</span><span class="lab">trust in the last sensor-0 value from age 0 to age 9+, with decayed fill (Kalman filter 0.32 → 0.01, starter GRU 0.21 → 0.28)</span></div>
+  <div class="tile"><span class="big">0.80–0.88 → 0.85–0.96</span><span class="lab">coverage of 90% intervals on stale windows (3 seeds): one quantile, then one quantile per sensor-0 age bin</span></div>
+</div>
+
+<section id="question">
+  <h2>1. The question</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>The full Step 1 write-up is in <a href="report.html">report.html</a>. In short: if sensor 0 stops reporting, the input repeats its last value. The block mask makes sensor 0 stale (3 or more steps old) at the forecast origin in about 1 in 5 windows. On these windows the GRU error is far above the best possible forecast, the Kalman filter. Block training, more epochs, a clean teacher and a transformer did not fix it.</p>
+    <p>Step 2 does not try to teach the network the discount. It asks two narrower questions:</p>
+    <ol>
+      <li><b>E10.</b> If the discount is in the input, does the stale-window error go away?</li>
+      <li><b>E11.</b> If not, can we at least flag the forecasts that are unreliable, with a coverage guarantee and without retraining?</li>
+    </ol>
+    <p class="note">All results use dev data. The test partition was not loaded. The claims and their falsifiers were written in <code>research/HYPOTHESES.md</code> (section Step 2) before E10 and E11 ran, but after two small pilots on the same dev data. So they are not blind.</p>
+  </div>
+</section>
+
+<section id="methods">
+  <h2>2. Methods and claims</h2>
+  <div class="cards">
+    <div class="card"><span class="id">E10 · the fix</span><h3>Decayed fill</h3>
+      <p class="formula">fill = mean + r(age) · (last − mean)</p>
+      <p>r is the autocorrelation of the same sensor on train readings. At age 0, r = 1, so a fresh value is unchanged. At a large age, r is near 0, so the fill moves to the train mean. No learned parameters. Only past readings.</p>
+      <p class="test">The GRU is trained on scatter windows only, with the starter budget (12 epochs × 1600 windows), 5 inits and the same minibatch order. Sensor-0 autocorrelation at lags 1, 3, 8, 14: 940: 0.84 / 0.65 / 0.32 / 0.07, 941: 0.90 / 0.76 / 0.45 / 0.18, 942: 0.90 / 0.73 / 0.31 / -0.04.</p></div>
+    <div class="card"><span class="id">E11 · the diagnostic</span><h3>Age-conditional intervals</h3>
+      <p>Wrap a frozen forecaster in a split conformal interval: ± the 90th percentile of its absolute error on calibration windows. Use one percentile per age bin of sensor 0 at the origin (0, 1-2, 3+).</p>
+      <p class="test">Stale windows are rare under scatter masks. So the calibration windows are also scored under synthetic outages of 4 and 16 steps. The evaluation uses 8-step blocks, a pattern never used in calibration. Calibration and evaluation use different halves of dev, then swap (no shared readings or targets).</p></div>
+  </div>
+  <dl class="terms">
+    <dt>Stale excess</dt><dd>On block windows with sensor 0 at age 3 or more: the model MSE minus the Kalman filter MSE on the same windows. The filter sees only the 24 steps of the window. It is a measuring tool, not a method.</dd>
+    <dt>Trust</dt><dd>How much the forecast moves if the last real sensor-0 reading moves by one unit. For decayed fill the change passes through the fill, so the curve compares with the Kalman filter.</dd>
+    <dt>Coverage</dt><dd>The share of targets inside the interval. The target is 0.90. The registered limit for "holds" is 0.85.</dd>
+    <dt>2 × 2 design</dt><dd>One quantile or one per age bin, times scatter calibration or scatter plus synthetic outages.</dd>
+  </dl>
+  <div class="tablewrap"><table class="wtable verdicts">
+    <thead><tr><th>ID</th><th>Claim</th><th class="wrap">Falsified if (registered)</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>H7</td><td class="wrap">Decayed fill on all sensors removes most of the stale excess of the starter GRU.</td><td class="wrap">It removes less than 50% in 2 of 3 seeds.</td><td><span class="chip no">Rejected</span></td></tr>
+      <tr><td>H7m</td><td class="wrap">With decayed fill, trust falls with age, without block training.</td><td class="wrap">Trust at age 9+ is 0.15 or more in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>C1</td><td class="wrap">One quantile, scatter calibration, undercovers stale block windows.</td><td class="wrap">Stale coverage is 0.85 or more in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>C2</td><td class="wrap">Per-age-bin quantiles with synthetic outages hold coverage on unseen 8-step blocks.</td><td class="wrap">Stale coverage below 0.85, or overall coverage outside 0.87 to 0.93, in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>C3</td><td class="wrap">Synthetic outages alone, with one quantile, do not fix stale coverage.</td><td class="wrap">Stale coverage is 0.85 or more in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>L1, L2</td><td class="wrap">Under the value mask both responses lose most of their effect (section 5).</td><td class="wrap">See section 5.</td><td><span class="chip mid">Not tested</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fill">
+  <h2>3. Decayed fill (E10)</h2>
+  <div class="result">
+    <h3>H7: the fix removes most of the stale error in one seed only <span class="chip no">Rejected</span></h3>
+    <p class="prose">Decayed fill removes this share of the starter GRU's stale excess: 940: 70%, 941: 4%, 942: 15%. The falsifier needed 50% in 2 of 3 seeds. Only 1 of 3 seeds pass, so H7 is rejected. Decaying sensor 0 only removes 940: 63%, 941: 11%, 942: 7%. In seed 941 it does no worse than decaying all sensors, so old values on the other sensors do not explain the failure there. The age input, as in Step 1, changes block RMSE by at most 0.0004.</p>
+    <figure class="chart" id="excess"><figcaption>H7: extra error on stale windows (age 3+), above the Kalman filter, block mask (MSE)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 346" role="img" aria-label="H7: extra error on stale windows (age 3+), above the Kalman filter, block mask (MSE)"><line class="grid" x1="150.0" x2="150.0" y1="8" y2="308"/><text class="tick" x="150.0" y="324" text-anchor="middle">0</text><line class="grid" x1="290.0" x2="290.0" y1="8" y2="308"/><text class="tick" x="290.0" y="324" text-anchor="middle">0.2</text><line class="grid" x1="430.0" x2="430.0" y1="8" y2="308"/><text class="tick" x="430.0" y="324" text-anchor="middle">0.4</text><line class="grid" x1="570.0" x2="570.0" y1="8" y2="308"/><text class="tick" x="570.0" y="324" text-anchor="middle">0.6</text><text class="glabel" x="140" y="62.0" text-anchor="end">seed 940</text><rect class="pt" x="150.0" y="14.0" width="52.3" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 940 | GRU, starter (forward fill): 0.0747"/><text class="dlabel" x="208.3" y="26.0">0.075</text><rect class="pt" x="150.0" y="36.0" width="52.9" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="seed 940 | GRU with age input: 0.0755"/><text class="dlabel" x="208.9" y="48.0">0.076</text><rect class="pt" x="150.0" y="58.0" width="19.4" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="seed 940 | GRU, decayed fill on sensor 0 only: 0.0277"/><text class="dlabel" x="175.4" y="70.0">0.028</text><rect class="pt" x="150.0" y="80.0" width="15.4" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 940 | GRU, decayed fill on all sensors: 0.0221"/><text class="dlabel" x="171.4" y="92.0">0.022</text><text class="glabel" x="140" y="162.0" text-anchor="end">seed 941</text><rect class="pt" x="150.0" y="114.0" width="68.8" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 941 | GRU, starter (forward fill): 0.0982"/><text class="dlabel" x="224.8" y="126.0">0.098</text><rect class="pt" x="150.0" y="136.0" width="68.1" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="seed 941 | GRU with age input: 0.0973"/><text class="dlabel" x="224.1" y="148.0">0.097</text><rect class="pt" x="150.0" y="158.0" width="61.1" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="seed 941 | GRU, decayed fill on sensor 0 only: 0.0873"/><text class="dlabel" x="217.1" y="170.0">0.087</text><rect class="pt" x="150.0" y="180.0" width="65.9" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 941 | GRU, decayed fill on all sensors: 0.0942"/><text class="dlabel" x="221.9" y="192.0">0.094</text><text class="glabel" x="140" y="262.0" text-anchor="end">seed 942</text><rect class="pt" x="150.0" y="214.0" width="332.2" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 942 | GRU, starter (forward fill): 0.4745"/><text class="dlabel" x="488.2" y="226.0">0.475</text><rect class="pt" x="150.0" y="236.0" width="334.1" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="seed 942 | GRU with age input: 0.4772"/><text class="dlabel" x="490.1" y="248.0">0.477</text><rect class="pt" x="150.0" y="258.0" width="308.7" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="seed 942 | GRU, decayed fill on sensor 0 only: 0.4410"/><text class="dlabel" x="464.7" y="270.0">0.441</text><rect class="pt" x="150.0" y="280.0" width="281.6" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 942 | GRU, decayed fill on all sensors: 0.4022"/><text class="dlabel" x="437.6" y="292.0">0.402</text><text class="axis" x="360.0" y="342" text-anchor="middle">MSE above the Kalman filter on the same windows (mean of 5 inits)</text></svg></div><div class="legend"><span><i style="background:var(--s1);opacity:1"></i>GRU, starter (forward fill)</span><span><i style="background:var(--muted);opacity:1"></i>GRU with age input</span><span><i style="background:var(--s4);opacity:1"></i>GRU, decayed fill on sensor 0 only</span><span><i style="background:var(--s3);opacity:1"></i>GRU, decayed fill on all sensors</span></div></figure>
+    <p class="prose">The block-minus-scatter RMSE gap goes from 940: +0.0176, 941: +0.0078, 942: +0.0353 (starter GRU) to 940: +0.0082, 941: +0.0055, 942: +0.0205 (decayed fill). On fresh windows the excess changes by 940: +0.0006, 941: -0.0022, 942: -0.0212, so the fix costs about nothing where the values are fresh.</p>
+  </div>
+  <div class="result">
+    <h3>H7m: the trust now falls with age <span class="chip ok">Holds</span></h3>
+    <p class="prose">With decayed fill, trust at age 9+ is 940: 0.06, 941: 0.05, 942: -0.00: below 0.15 in 3 of 3 seeds. The starter GRU: 940: 0.34, 941: 0.32, 942: 0.17. So the GRU now discounts an old value, although it never trained on blocks. But in seeds 941 and 942 the stale error stays. A lower trust did not remove the error in 2 of 3 seeds.</p>
+    <figure class="chart" id="trust"><figcaption>H7m: trust in the last real sensor-0 reading, by its age (mean of 3 seeds)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 320" role="img" aria-label="H7m: trust in the last real sensor-0 reading, by its age (mean of 3 seeds)"><line class="grid" x1="52" x2="440" y1="280.0" y2="280.0"/><text class="tick" x="46" y="284.0" text-anchor="end">0</text><line class="grid" x1="52" x2="440" y1="214.0" y2="214.0"/><text class="tick" x="46" y="218.0" text-anchor="end">0.1</text><line class="grid" x1="52" x2="440" y1="148.0" y2="148.0"/><text class="tick" x="46" y="152.0" text-anchor="end">0.2</text><line class="grid" x1="52" x2="440" y1="82.0" y2="82.0"/><text class="tick" x="46" y="86.0" text-anchor="end">0.3</text><line class="grid" x1="52" x2="440" y1="16.0" y2="16.0"/><text class="tick" x="46" y="20.0" text-anchor="end">0.4</text><line class="ref" x1="52" x2="440" y1="181.0" y2="181.0"/><text class="tick" x="448" y="185.0">H7m limit (0.15)</text><text class="tick" x="52.0" y="298" text-anchor="middle">0</text><text class="tick" x="129.6" y="298" text-anchor="middle">1</text><text class="tick" x="207.2" y="298" text-anchor="middle">2</text><text class="tick" x="284.8" y="298" text-anchor="middle">3-4</text><text class="tick" x="362.4" y="298" text-anchor="middle">5-8</text><text class="tick" x="440.0" y="298" text-anchor="middle">9+</text><text class="axis" x="246.0" y="316" text-anchor="middle">age of the sensor-0 value at the forecast origin (steps)</text><text class="axis" x="12" y="148.0" text-anchor="middle" transform="rotate(-90 12 148.0)">trust (forecast change per unit)</text><path d="M52.0,141.8 L129.6,102.5 L207.2,94.2 L284.8,90.8 L362.4,89.6 L440.0,96.2" fill="none" stroke="var(--s1)" stroke-width="2"/><circle class="pt" cx="52.0" cy="141.8" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 0: 0.209"/><circle class="pt" cx="129.6" cy="102.5" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 1: 0.269"/><circle class="pt" cx="207.2" cy="94.2" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 2: 0.281"/><circle class="pt" cx="284.8" cy="90.8" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 3-4: 0.287"/><circle class="pt" cx="362.4" cy="89.6" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 5-8: 0.288"/><circle class="pt" cx="440.0" cy="96.2" r="4.5" fill="var(--s1)" data-tip="GRU, starter | 9+: 0.279"/><text class="dlabel" x="448.0" y="100.2">GRU, starter</text><path d="M52.0,135.5 L129.6,107.9 L207.2,114.2 L284.8,133.3 L362.4,176.2 L440.0,255.1" fill="none" stroke="var(--s4)" stroke-width="2"/><circle class="pt" cx="52.0" cy="135.5" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 0: 0.219"/><circle class="pt" cx="129.6" cy="107.9" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 1: 0.261"/><circle class="pt" cx="207.2" cy="114.2" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 2: 0.251"/><circle class="pt" cx="284.8" cy="133.3" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 3-4: 0.222"/><circle class="pt" cx="362.4" cy="176.2" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 5-8: 0.157"/><circle class="pt" cx="440.0" cy="255.1" r="4.5" fill="var(--s4)" data-tip="Decayed fill, sensor 0 | 9+: 0.038"/><text class="dlabel" x="448.0" y="259.1">Decayed fill, sensor 0</text><path d="M52.0,139.5 L129.6,113.1 L207.2,119.9 L284.8,138.7 L362.4,180.0 L440.0,256.0" fill="none" stroke="var(--s3)" stroke-width="2"/><circle class="pt" cx="52.0" cy="139.5" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 0: 0.213"/><circle class="pt" cx="129.6" cy="113.1" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 1: 0.253"/><circle class="pt" cx="207.2" cy="119.9" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 2: 0.243"/><circle class="pt" cx="284.8" cy="138.7" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 3-4: 0.214"/><circle class="pt" cx="362.4" cy="180.0" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 5-8: 0.152"/><circle class="pt" cx="440.0" cy="256.0" r="4.5" fill="var(--s3)" data-tip="Decayed fill, all sensors | 9+: 0.036"/><text class="dlabel" x="448.0" y="272.1">Decayed fill, all sensors</text><path d="M52.0,69.3 L129.6,169.0 L207.2,210.0 L284.8,223.9 L362.4,243.4 L440.0,273.3" fill="none" stroke="var(--s2)" stroke-width="2"/><circle class="pt" cx="52.0" cy="69.3" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 0: 0.319"/><circle class="pt" cx="129.6" cy="169.0" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 1: 0.168"/><circle class="pt" cx="207.2" cy="210.0" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 2: 0.106"/><circle class="pt" cx="284.8" cy="223.9" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 3-4: 0.085"/><circle class="pt" cx="362.4" cy="243.4" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 5-8: 0.055"/><circle class="pt" cx="440.0" cy="273.3" r="4.5" fill="var(--s2)" data-tip="Kalman filter (best possible) | 9+: 0.010"/><text class="dlabel" x="448.0" y="285.1">Kalman filter (best possible)</text></svg></div><div class="legend"><span><i style="background:var(--s2)"></i>Kalman filter (best possible)</span><span><i style="background:var(--s1)"></i>GRU, starter</span><span><i style="background:var(--s4)"></i>Decayed fill, sensor 0</span><span><i style="background:var(--s3)"></i>Decayed fill, all sensors</span></div></figure>
+    <p class="note">The GRU with the age input has the same curve as the starter GRU (within 0.01 in every bin, per-seed table). Part of the fall comes from the formula itself: one unit on the last reading moves the input k steps later by r(k). The network then applies its own weight to the fill.</p>
+  </div>
+  <div class="result">
+    <h3>Why the stale error stays in seeds 941 and 942 <span class="chip mid">Post-hoc</span></h3>
+    <p class="prose">Two checks were added after the first run. <code>HYPOTHESES.md</code> marks them as post-hoc. They do not change the verdict.</p>
+    <ul class="prose">
+      <li><b>Much of the stale excess is not about age.</b> On fresh windows (age 0) the starter GRU is also above the Kalman filter. That fresh excess is this share of the stale excess: 940: 16%, 941: 76%, 942: 61%. A different fill cannot remove error on windows where nothing is filled. If the fresh excess is subtracted, decayed fill removes 940: 85%, 941: 8%, 942: 28% of the rest.</li>
+      <li><b>The rest is not only information from the other sensors.</b> A Kalman filter that sees only sensor 0 still beats the decayed-fill GRU on stale windows (MSE, GRU vs filter): 941: 0.293 vs 0.209, 942: 0.946 vs 0.699. The filter uses the whole sensor-0 history in the window. The decayed fill uses only the last value.</li>
+    </ul>
+    <figure class="chart" id="split"><figcaption>Post-hoc: how much of the stale excess is also there on fresh windows (MSE above the Kalman filter)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 346" role="img" aria-label="Post-hoc: how much of the stale excess is also there on fresh windows (MSE above the Kalman filter)"><line class="grid" x1="150.0" x2="150.0" y1="8" y2="308"/><text class="tick" x="150.0" y="324" text-anchor="middle">0</text><line class="grid" x1="290.0" x2="290.0" y1="8" y2="308"/><text class="tick" x="290.0" y="324" text-anchor="middle">0.2</text><line class="grid" x1="430.0" x2="430.0" y1="8" y2="308"/><text class="tick" x="430.0" y="324" text-anchor="middle">0.4</text><line class="grid" x1="570.0" x2="570.0" y1="8" y2="308"/><text class="tick" x="570.0" y="324" text-anchor="middle">0.6</text><text class="glabel" x="140" y="62.0" text-anchor="end">seed 940</text><rect class="pt" x="150.0" y="14.0" width="8.6" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="seed 940 | Starter GRU, fresh windows (age 0): 0.0123"/><text class="dlabel" x="164.6" y="26.0">0.012</text><rect class="pt" x="150.0" y="36.0" width="52.3" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 940 | Starter GRU, stale windows (age 3+): 0.0747"/><text class="dlabel" x="208.3" y="48.0">0.075</text><rect class="pt" x="150.0" y="58.0" width="9.0" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="seed 940 | Decayed fill, fresh windows: 0.0128"/><text class="dlabel" x="165.0" y="70.0">0.013</text><rect class="pt" x="150.0" y="80.0" width="15.4" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 940 | Decayed fill, stale windows: 0.0221"/><text class="dlabel" x="171.4" y="92.0">0.022</text><text class="glabel" x="140" y="162.0" text-anchor="end">seed 941</text><rect class="pt" x="150.0" y="114.0" width="52.2" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="seed 941 | Starter GRU, fresh windows (age 0): 0.0746"/><text class="dlabel" x="208.2" y="126.0">0.075</text><rect class="pt" x="150.0" y="136.0" width="68.8" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 941 | Starter GRU, stale windows (age 3+): 0.0982"/><text class="dlabel" x="224.8" y="148.0">0.098</text><rect class="pt" x="150.0" y="158.0" width="50.7" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="seed 941 | Decayed fill, fresh windows: 0.0724"/><text class="dlabel" x="206.7" y="170.0">0.072</text><rect class="pt" x="150.0" y="180.0" width="65.9" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 941 | Decayed fill, stale windows: 0.0942"/><text class="dlabel" x="221.9" y="192.0">0.094</text><text class="glabel" x="140" y="262.0" text-anchor="end">seed 942</text><rect class="pt" x="150.0" y="214.0" width="204.0" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="seed 942 | Starter GRU, fresh windows (age 0): 0.2914"/><text class="dlabel" x="360.0" y="226.0">0.291</text><rect class="pt" x="150.0" y="236.0" width="332.2" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="seed 942 | Starter GRU, stale windows (age 3+): 0.4745"/><text class="dlabel" x="488.2" y="248.0">0.475</text><rect class="pt" x="150.0" y="258.0" width="189.1" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="seed 942 | Decayed fill, fresh windows: 0.2702"/><text class="dlabel" x="345.1" y="270.0">0.270</text><rect class="pt" x="150.0" y="280.0" width="281.6" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="seed 942 | Decayed fill, stale windows: 0.4022"/><text class="dlabel" x="437.6" y="292.0">0.402</text><text class="axis" x="360.0" y="342" text-anchor="middle">MSE above the Kalman filter (mean of 5 inits)</text></svg></div><div class="legend"><span><i style="background:var(--s1);opacity:0.45"></i>Starter GRU, fresh windows (age 0)</span><span><i style="background:var(--s1);opacity:1"></i>Starter GRU, stale windows (age 3+)</span><span><i style="background:var(--s3);opacity:0.45"></i>Decayed fill, fresh windows</span><span><i style="background:var(--s3);opacity:1"></i>Decayed fill, stale windows</span></div></figure>
+    <p class="prose">So the decayed fill fixes the age discount where the age discount is the main error (seed 940). In seeds 941 and 942 the 8-unit GRU is far from the best forecast on every window. The stale windows add only part of the error.</p>
+  </div>
+  <div class="result">
+    <h3>Side result: a rule with no training is as good as the starter GRU <span class="chip mid">Description</span></h3>
+    <p class="prose">Decayed persistence forecasts r(age + 6) · (last − mean) + mean, with no training. On scatter windows its RMSE vs the starter GRU is 940: 0.457 vs 0.462, 941: 0.520 vs 0.520, 942: 0.865 vs 0.872. It is lower in 3 of 3 seeds, by a very small margin in seed 941. The 8-unit GRU at the starter budget does not beat a rule with no learned parameters.</p>
+  </div>
+</section>
+
+<section id="intervals">
+  <h2>4. Age-conditional intervals (E11)</h2>
+  <div class="result">
+    <h3>C1: one quantile undercovers the stale windows <span class="chip ok">Holds</span></h3>
+    <p class="prose">With one quantile from scatter calibration, the overall coverage looks right: 0.87 to 0.90 on the scatter and block masks. On stale windows under the block mask it is 940: 0.80, 941: 0.88, 942: 0.83. That is below 0.85 in 2 of 3 seeds. The overall number hides the failure on the windows where the model is wrong.</p>
+    <figure class="chart" id="cover"><figcaption>C1 to C3: coverage on stale windows (age 3+), block mask, starter GRU</figcaption><div class="svgwrap"><svg viewBox="0 0 640 338" role="img" aria-label="C1 to C3: coverage on stale windows (age 3+), block mask, starter GRU"><line class="grid" x1="90.0" x2="90.0" y1="24" y2="300"/><text class="tick" x="90.0" y="316" text-anchor="middle">0.7</text><line class="grid" x1="263.3" x2="263.3" y1="24" y2="300"/><text class="tick" x="263.3" y="316" text-anchor="middle">0.8</text><line class="grid" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="316" text-anchor="middle">0.9</text><line class="grid" x1="610.0" x2="610.0" y1="24" y2="300"/><text class="tick" x="610.0" y="316" text-anchor="middle">1</text><line class="ref" x1="350.0" x2="350.0" y1="24" y2="300"/><text class="tick" x="350.0" y="16" text-anchor="middle">limit</text><line class="ref" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="16" text-anchor="middle">target</text><text class="glabel" x="80" y="74.0" text-anchor="end">seed 940</text><line x1="254.2" x2="308.9" y1="37.0" y2="37.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="270.6" cy="37.0" r="5.5" fill="var(--s1)" data-tip="seed 940 | One quantile, scatter calibration: 0.804 (inits 0.795 to 0.826)"/><line x1="226.8" x2="290.7" y1="57.0" y2="57.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="254.2" cy="57.0" r="5.5" fill="var(--s4)" data-tip="seed 940 | One quantile, + synthetic outages: 0.795 (inits 0.779 to 0.816)"/><line x1="391.1" x2="464.0" y1="77.0" y2="77.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="438.5" cy="77.0" r="5.5" fill="var(--s5)" data-tip="seed 940 | Per age bin, scatter calibration: 0.901 (inits 0.874 to 0.916)"/><line x1="336.3" x2="381.9" y1="97.0" y2="97.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="358.2" cy="97.0" r="5.5" fill="var(--s3)" data-tip="seed 940 | Per age bin, + synthetic outages: 0.855 (inits 0.842 to 0.868)"/><text class="glabel" x="80" y="166.0" text-anchor="end">seed 941</text><line x1="373.6" x2="434.9" y1="129.0" y2="129.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="408.7" cy="129.0" r="5.5" fill="var(--s1)" data-tip="seed 941 | One quantile, scatter calibration: 0.884 (inits 0.864 to 0.899)"/><line x1="382.4" x2="443.7" y1="149.0" y2="149.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="412.2" cy="149.0" r="5.5" fill="var(--s4)" data-tip="seed 941 | One quantile, + synthetic outages: 0.886 (inits 0.869 to 0.904)"/><line x1="583.7" x2="583.7" y1="169.0" y2="169.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="583.7" cy="169.0" r="5.5" fill="var(--s5)" data-tip="seed 941 | Per age bin, scatter calibration: 0.985 (inits 0.985 to 0.985)"/><line x1="522.5" x2="566.2" y1="189.0" y2="189.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="548.7" cy="189.0" r="5.5" fill="var(--s3)" data-tip="seed 941 | Per age bin, + synthetic outages: 0.965 (inits 0.949 to 0.975)"/><text class="glabel" x="80" y="258.0" text-anchor="end">seed 942</text><line x1="289.4" x2="329.5" y1="221.0" y2="221.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="307.4" cy="221.0" r="5.5" fill="var(--s1)" data-tip="seed 942 | One quantile, scatter calibration: 0.825 (inits 0.815 to 0.838)"/><line x1="309.4" x2="349.5" y1="241.0" y2="241.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="327.5" cy="241.0" r="5.5" fill="var(--s4)" data-tip="seed 942 | One quantile, + synthetic outages: 0.837 (inits 0.827 to 0.850)"/><line x1="600.0" x2="610.0" y1="261.0" y2="261.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="608.0" cy="261.0" r="5.5" fill="var(--s5)" data-tip="seed 942 | Per age bin, scatter calibration: 0.999 (inits 0.994 to 1.000)"/><line x1="419.6" x2="479.7" y1="281.0" y2="281.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="451.7" cy="281.0" r="5.5" fill="var(--s3)" data-tip="seed 942 | Per age bin, + synthetic outages: 0.909 (inits 0.890 to 0.925)"/><text class="axis" x="350.0" y="334" text-anchor="middle">share of targets inside the 90% interval</text></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>One quantile, scatter calibration</span><span><i style="background:var(--s4)"></i>One quantile, + synthetic outages</span><span><i style="background:var(--s5)"></i>Per age bin, scatter calibration</span><span><i style="background:var(--s3)"></i>Per age bin, + synthetic outages</span><span>line = range over the 5 inits</span></div></figure>
+  </div>
+  <div class="result">
+    <h3>C3: synthetic outages alone do not fix it <span class="chip ok">Holds</span></h3>
+    <p class="prose">Adding the 4- and 16-step outage windows to the calibration pool, still with one quantile, gives 940: 0.79, 941: 0.89, 942: 0.84 on stale windows. That is below 0.85 in 2 of 3 seeds. Stale windows are still a minority of the pool, so the single quantile hardly moves.</p>
+  </div>
+  <div class="result">
+    <h3>C2: one quantile per age bin holds coverage on blocks it never saw <span class="chip ok">Holds</span></h3>
+    <p class="prose">With one quantile per age bin and the outage windows in the pool, stale coverage is 940: 0.85, 941: 0.96, 942: 0.91: 0.85 or more in 3 of 3 seeds. Overall coverage is 0.88 to 0.91 on both masks. Calibration never saw 8-step blocks. The age bin, not the outage pattern, carries the calibration. Seed 940 is close to the limit.</p>
+    <figure class="chart" id="bins"><figcaption>Coverage by sensor-0 age at the origin, block mask, starter GRU (mean of 3 seeds)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 320" role="img" aria-label="Coverage by sensor-0 age at the origin, block mask, starter GRU (mean of 3 seeds)"><line class="grid" x1="52" x2="440" y1="280.0" y2="280.0"/><text class="tick" x="46" y="284.0" text-anchor="end">0.7</text><line class="grid" x1="52" x2="440" y1="192.0" y2="192.0"/><text class="tick" x="46" y="196.0" text-anchor="end">0.8</text><line class="grid" x1="52" x2="440" y1="104.0" y2="104.0"/><text class="tick" x="46" y="108.0" text-anchor="end">0.9</text><line class="grid" x1="52" x2="440" y1="16.0" y2="16.0"/><text class="tick" x="46" y="20.0" text-anchor="end">1</text><line class="ref" x1="52" x2="440" y1="104.0" y2="104.0"/><text class="tick" x="52.0" y="298" text-anchor="middle">0</text><text class="tick" x="246.0" y="298" text-anchor="middle">1-2</text><text class="tick" x="440.0" y="298" text-anchor="middle">3+</text><text class="axis" x="246.0" y="316" text-anchor="middle">sensor-0 age at the forecast origin (steps)</text><text class="axis" x="12" y="148.0" text-anchor="middle" transform="rotate(-90 12 148.0)">share of targets inside the interval</text><path d="M52.0,111.3 L246.0,86.3 L440.0,49.8" fill="none" stroke="var(--s5)" stroke-width="2"/><circle class="pt" cx="52.0" cy="111.3" r="4.5" fill="var(--s5)" data-tip="Per age bin, scatter calibration | 0: 0.892"/><circle class="pt" cx="246.0" cy="86.3" r="4.5" fill="var(--s5)" data-tip="Per age bin, scatter calibration | 1-2: 0.920"/><circle class="pt" cx="440.0" cy="49.8" r="4.5" fill="var(--s5)" data-tip="Per age bin, scatter calibration | 3+: 0.962"/><text class="dlabel" x="448.0" y="53.8">Per age bin, scatter calibration</text><path d="M52.0,113.6 L246.0,73.6 L440.0,95.8" fill="none" stroke="var(--s3)" stroke-width="2"/><circle class="pt" cx="52.0" cy="113.6" r="4.5" fill="var(--s3)" data-tip="Per age bin, + synthetic outages | 0: 0.889"/><circle class="pt" cx="246.0" cy="73.6" r="4.5" fill="var(--s3)" data-tip="Per age bin, + synthetic outages | 1-2: 0.935"/><circle class="pt" cx="440.0" cy="95.8" r="4.5" fill="var(--s3)" data-tip="Per age bin, + synthetic outages | 3+: 0.909"/><text class="dlabel" x="448.0" y="99.8">Per age bin, + synthetic outages</text><path d="M52.0,102.9 L246.0,100.9 L440.0,157.5" fill="none" stroke="var(--s4)" stroke-width="2"/><circle class="pt" cx="52.0" cy="102.9" r="4.5" fill="var(--s4)" data-tip="One quantile, + synthetic outages | 0: 0.901"/><circle class="pt" cx="246.0" cy="100.9" r="4.5" fill="var(--s4)" data-tip="One quantile, + synthetic outages | 1-2: 0.904"/><circle class="pt" cx="440.0" cy="157.5" r="4.5" fill="var(--s4)" data-tip="One quantile, + synthetic outages | 3+: 0.839"/><text class="dlabel" x="448.0" y="161.5">One quantile, + synthetic outages</text><path d="M52.0,107.1 L246.0,111.4 L440.0,158.7" fill="none" stroke="var(--s1)" stroke-width="2"/><circle class="pt" cx="52.0" cy="107.1" r="4.5" fill="var(--s1)" data-tip="One quantile, scatter calibration | 0: 0.896"/><circle class="pt" cx="246.0" cy="111.4" r="4.5" fill="var(--s1)" data-tip="One quantile, scatter calibration | 1-2: 0.892"/><circle class="pt" cx="440.0" cy="158.7" r="4.5" fill="var(--s1)" data-tip="One quantile, scatter calibration | 3+: 0.838"/><text class="dlabel" x="448.0" y="174.5">One quantile, scatter calibration</text></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>One quantile, scatter calibration</span><span><i style="background:var(--s4)"></i>One quantile, + synthetic outages</span><span><i style="background:var(--s5)"></i>Per age bin, scatter calibration</span><span><i style="background:var(--s3)"></i>Per age bin, + synthetic outages</span><span>dashed line: target coverage 0.90</span></div></figure>
+    <p class="prose"><b>Both parts are needed.</b> Without the outage windows, the stale bin has only 4 to 11 calibration windows per half of dev. For seeds 941 and 942, some halves have too few windows for a 90% quantile, and the interval is infinite. With the outage windows the bin has 160 to 206 windows.</p>
+    <p class="prose"><b>Cost.</b> The age-conditional intervals are 1% to 4% wider overall than one scatter quantile under the block mask. On stale windows they are 15% to 22% wider. On fresh windows the change is -5% to +0%.</p>
+  </div>
+  <div class="result">
+    <h3>Checks on the result <span class="chip mid">Description</span></h3>
+    <p class="prose"><b>More outages.</b> The stale bin above comes from 21 to 23 distinct outages per seed (173 to 198 windows). Pooling 10 more block-mask draws gives 228 to 235 distinct outages per seed. Then one scatter quantile covers 0.84 to 0.87 of stale windows, and the age-conditional version 0.89 to 0.92. The direction is the same, the undercoverage is smaller.</p>
+    <figure class="chart" id="cover-extra"><figcaption>The same, pooled over 10 more block-mask draws (more distinct outages)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 338" role="img" aria-label="The same, pooled over 10 more block-mask draws (more distinct outages)"><line class="grid" x1="90.0" x2="90.0" y1="24" y2="300"/><text class="tick" x="90.0" y="316" text-anchor="middle">0.7</text><line class="grid" x1="263.3" x2="263.3" y1="24" y2="300"/><text class="tick" x="263.3" y="316" text-anchor="middle">0.8</text><line class="grid" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="316" text-anchor="middle">0.9</text><line class="grid" x1="610.0" x2="610.0" y1="24" y2="300"/><text class="tick" x="610.0" y="316" text-anchor="middle">1</text><line class="ref" x1="350.0" x2="350.0" y1="24" y2="300"/><text class="tick" x="350.0" y="16" text-anchor="middle">limit</text><line class="ref" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="16" text-anchor="middle">target</text><text class="glabel" x="80" y="74.0" text-anchor="end">seed 940</text><line x1="371.3" x2="391.8" y1="37.0" y2="37.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="380.6" cy="37.0" r="5.5" fill="var(--s1)" data-tip="seed 940 | One quantile, scatter calibration: 0.868 (inits 0.862 to 0.874)"/><line x1="365.7" x2="391.8" y1="57.0" y2="57.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="377.1" cy="57.0" r="5.5" fill="var(--s4)" data-tip="seed 940 | One quantile, + synthetic outages: 0.866 (inits 0.859 to 0.874)"/><line x1="466.4" x2="494.4" y1="77.0" y2="77.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="480.6" cy="77.0" r="5.5" fill="var(--s5)" data-tip="seed 940 | Per age bin, scatter calibration: 0.925 (inits 0.917 to 0.933)"/><line x1="409.5" x2="437.5" y1="97.0" y2="97.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="427.8" cy="97.0" r="5.5" fill="var(--s3)" data-tip="seed 940 | Per age bin, + synthetic outages: 0.895 (inits 0.884 to 0.900)"/><text class="glabel" x="80" y="166.0" text-anchor="end">seed 941</text><line x1="378.0" x2="400.3" y1="129.0" y2="129.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="387.8" cy="129.0" r="5.5" fill="var(--s1)" data-tip="seed 941 | One quantile, scatter calibration: 0.872 (inits 0.866 to 0.879)"/><line x1="390.1" x2="405.9" y1="149.0" y2="149.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="396.2" cy="149.0" r="5.5" fill="var(--s4)" data-tip="seed 941 | One quantile, + synthetic outages: 0.877 (inits 0.873 to 0.882)"/><line x1="500.0" x2="514.9" y1="169.0" y2="169.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="510.5" cy="169.0" r="5.5" fill="var(--s5)" data-tip="seed 941 | Per age bin, scatter calibration: 0.943 (inits 0.937 to 0.945)"/><line x1="460.9" x2="478.6" y1="189.0" y2="189.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="470.0" cy="189.0" r="5.5" fill="var(--s3)" data-tip="seed 941 | Per age bin, + synthetic outages: 0.919 (inits 0.914 to 0.924)"/><text class="glabel" x="80" y="258.0" text-anchor="end">seed 942</text><line x1="328.1" x2="348.6" y1="221.0" y2="221.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="339.1" cy="221.0" r="5.5" fill="var(--s1)" data-tip="seed 942 | One quantile, scatter calibration: 0.844 (inits 0.837 to 0.849)"/><line x1="343.0" x2="373.8" y1="241.0" y2="241.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="358.4" cy="241.0" r="5.5" fill="var(--s4)" data-tip="seed 942 | One quantile, + synthetic outages: 0.855 (inits 0.846 to 0.864)"/><line x1="602.5" x2="608.1" y1="261.0" y2="261.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="606.1" cy="261.0" r="5.5" fill="var(--s5)" data-tip="seed 942 | Per age bin, scatter calibration: 0.998 (inits 0.996 to 0.999)"/><line x1="435.5" x2="475.6" y1="281.0" y2="281.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="460.1" cy="281.0" r="5.5" fill="var(--s3)" data-tip="seed 942 | Per age bin, + synthetic outages: 0.914 (inits 0.899 to 0.922)"/><text class="axis" x="350.0" y="334" text-anchor="middle">share of targets inside the 90% interval</text></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>One quantile, scatter calibration</span><span><i style="background:var(--s4)"></i>One quantile, + synthetic outages</span><span><i style="background:var(--s5)"></i>Per age bin, scatter calibration</span><span><i style="background:var(--s3)"></i>Per age bin, + synthetic outages</span><span>line = range over the 5 inits</span></div></figure>
+    <p class="prose"><b>Other sensors (H4).</b> Windows where sensor 0 is fresh but another sensor is 3 or more steps old (392 to 438 per seed under the block mask) are covered 0.87 to 0.91 by all four versions. For coverage, the sensor-0 age bin is enough.</p>
+    <p class="prose"><b>Around the decayed-fill GRU.</b> One scatter quantile covers 940: 0.86, 941: 0.89, 942: 0.85 of stale windows. The age-conditional version covers 940: 0.87, 941: 0.95, 942: 0.90. The decayed-fill errors depend less on age, so one quantile fails less, but the age bins still help.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>5. Limits registered for the final run</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>The final test hides high readings (the value mask). Then a gap itself says that the value is high. Pulling a held value toward the mean goes the wrong way, and the errors at a given age differ from those on random outages. Two predictions were written before any test data was loaded:</p>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="id">L1 · decayed fill</span><h3>The gain shrinks by half or more</h3><p>Under the value mask, the stale-window MSE gain of decayed fill over the starter GRU is at most half of its gain under the block mask on the same test period.</p><p class="test">Falsified if the ratio is above 0.5 in 2 of 3 seeds. <span class="chip mid">Not tested</span></p></div>
+    <div class="card"><span class="id">L2 · intervals</span><h3>Coverage breaks</h3><p>Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask on the same test period it stays at 0.85 or more.</p><p class="test">Falsified if both parts do not hold in 2 of 3 seeds. <span class="chip mid">Not tested</span></p></div>
+  </div>
+  <p class="note">The methods to freeze are the all-sensor decayed fill and the age-conditional intervals with the outage windows. The final run must also score the scatter and block masks on the test period. Only then can the effect of the later period be separated from the effect of the new mask.</p>
+</section>
+
+<section id="conclusion">
+  <h2>6. Conclusion</h2>
+  <div class="claim">
+    <p><strong>The fix:</strong> putting the discount in the input does what it should to the trust curve (3 of 3 seeds). It removes most of the stale error only where the stale error is mainly a trust error (1 of 3 seeds). In the other seeds the GRU is far from the best forecast on every window. The registered method claim H7 is rejected.</p>
+    <p><strong>The diagnostic:</strong> one interval for all windows undercovers stale windows in 2 of 3 seeds. One quantile per sensor-0 age bin, calibrated with synthetic outages, restores coverage in 3 of 3 seeds on an outage pattern it never saw, at a small width cost. Both parts are needed: outages alone do not fix coverage, and age bins alone have too few calibration windows.</p>
+  </div>
+  <h3>Limits</h3>
+  <ul class="prose">
+    <li>The stale windows come from 21 to 23 distinct outages per seed. Coverage on them has a wide sampling error. The 10 extra mask draws help, but they reuse the same targets.</li>
+    <li>Overlapping windows are not exchangeable, so the conformal guarantee is approximate. The two halves of dev share no readings or targets, but each half is one stretch of time.</li>
+    <li>Synthetic data and dev data only. L1 and L2 are not tested.</li>
+    <li>The falsifiers were written after small pilots on the same dev data.</li>
+    <li>ACP-TSM (TMLR 2026) is the closest work on conformal intervals for incomplete series. We read only its abstract. We make no claim that age-conditional calibration is new.</li>
+  </ul>
+  <h3>Next steps</h3>
+  <ol class="prose">
+    <li>Review these dev results. Then commit, tag the frozen state, and do not change the settings.</li>
+    <li>Run the final once: starter GRU, decayed-fill GRU and the intervals on the test period, with scatter, block and value masks. Report L1 and L2 per seed.</li>
+  </ol>
+</section>
+
+<section id="details">
+  <h2>Per-seed tables</h2>
+  <details open><summary>E10: decayed fill, all arms on the same dev windows (RMSE and MSE in raw units; mean of 5 inits)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Arm</th><th>RMSE scatter</th><th>RMSE block</th><th>Gap</th><th>Stale MSE</th><th>Stale excess<span class="d">range over inits</span></th><th>Fresh excess</th><th>Removed</th><th>Trust age 0 / 9+</th></tr></thead>
+      <tbody><tr><td>940</td><td>Kalman filter (reference)</td><td>0.4455</td><td>0.4543</td><td>+0.0088</td><td>0.225</td><td>0</td><td>0</td><td>-</td><td>0.30 / 0.02</td></tr>
+<tr><td>940</td><td>Persistence</td><td>0.5518</td><td>0.5899</td><td>+0.0381</td><td>0.555</td><td>0.329</td><td>0.092</td><td>-341%</td><td>-</td></tr>
+<tr><td>940</td><td>Decayed persistence</td><td>0.4569</td><td>0.4591</td><td>+0.0022</td><td>0.242</td><td>0.017</td><td>0.004</td><td>77%</td><td>-</td></tr>
+<tr><td>940</td><td>GRU, starter</td><td>0.4621</td><td>0.4797</td><td>+0.0176</td><td>0.300</td><td>0.075<span class="d">0.058 to 0.088</span></td><td>0.012</td><td>0%</td><td>0.23 / 0.34</td></tr>
+<tr><td>940</td><td>GRU, age input</td><td>0.4621</td><td>0.4800</td><td>+0.0179</td><td>0.301</td><td>0.076<span class="d">0.058 to 0.089</span></td><td>0.012</td><td>-1%</td><td>0.23 / 0.34</td></tr>
+<tr><td>940</td><td>GRU, decayed fill, sensor 0</td><td>0.4614</td><td>0.4692</td><td>+0.0078</td><td>0.253</td><td>0.028<span class="d">0.018 to 0.035</span></td><td>0.012</td><td>63%</td><td>0.23 / 0.07</td></tr>
+<tr><td>940</td><td>GRU, decayed fill, all sensors</td><td>0.4604</td><td>0.4686</td><td>+0.0082</td><td>0.248</td><td>0.022<span class="d">0.013 to 0.028</span></td><td>0.013</td><td>70%</td><td>0.23 / 0.06</td></tr>
+<tr><td>941</td><td>Kalman filter (reference)</td><td>0.4448</td><td>0.4465</td><td>+0.0017</td><td>0.199</td><td>0</td><td>0</td><td>-</td><td>0.26 / 0.01</td></tr>
+<tr><td>941</td><td>Persistence</td><td>0.5800</td><td>0.5953</td><td>+0.0153</td><td>0.496</td><td>0.298</td><td>0.122</td><td>-203%</td><td>-</td></tr>
+<tr><td>941</td><td>Decayed persistence</td><td>0.5195</td><td>0.5362</td><td>+0.0167</td><td>0.410</td><td>0.212</td><td>0.054</td><td>-115%</td><td>-</td></tr>
+<tr><td>941</td><td>GRU, starter</td><td>0.5200</td><td>0.5278</td><td>+0.0078</td><td>0.297</td><td>0.098<span class="d">0.069 to 0.122</span></td><td>0.075</td><td>0%</td><td>0.22 / 0.32</td></tr>
+<tr><td>941</td><td>GRU, age input</td><td>0.5200</td><td>0.5274</td><td>+0.0074</td><td>0.296</td><td>0.097<span class="d">0.068 to 0.121</span></td><td>0.074</td><td>1%</td><td>0.22 / 0.32</td></tr>
+<tr><td>941</td><td>GRU, decayed fill, sensor 0</td><td>0.5193</td><td>0.5251</td><td>+0.0058</td><td>0.286</td><td>0.087<span class="d">0.060 to 0.114</span></td><td>0.074</td><td>11%</td><td>0.23 / 0.05</td></tr>
+<tr><td>941</td><td>GRU, decayed fill, all sensors</td><td>0.5197</td><td>0.5252</td><td>+0.0055</td><td>0.293</td><td>0.094<span class="d">0.069 to 0.119</span></td><td>0.072</td><td>4%</td><td>0.23 / 0.05</td></tr>
+<tr><td>942</td><td>Kalman filter (reference)</td><td>0.7058</td><td>0.7100</td><td>+0.0042</td><td>0.544</td><td>0</td><td>0</td><td>-</td><td>0.39 / 0.01</td></tr>
+<tr><td>942</td><td>Persistence</td><td>1.0241</td><td>1.0890</td><td>+0.0649</td><td>1.662</td><td>1.118</td><td>0.587</td><td>-136%</td><td>-</td></tr>
+<tr><td>942</td><td>Decayed persistence</td><td>0.8647</td><td>0.8988</td><td>+0.0341</td><td>0.985</td><td>0.441</td><td>0.274</td><td>7%</td><td>-</td></tr>
+<tr><td>942</td><td>GRU, starter</td><td>0.8725</td><td>0.9078</td><td>+0.0353</td><td>1.018</td><td>0.475<span class="d">0.435 to 0.519</span></td><td>0.291</td><td>0%</td><td>0.18 / 0.17</td></tr>
+<tr><td>942</td><td>GRU, age input</td><td>0.8724</td><td>0.9076</td><td>+0.0352</td><td>1.021</td><td>0.477<span class="d">0.438 to 0.529</span></td><td>0.290</td><td>-1%</td><td>0.18 / 0.17</td></tr>
+<tr><td>942</td><td>GRU, decayed fill, sensor 0</td><td>0.8716</td><td>0.9039</td><td>+0.0323</td><td>0.985</td><td>0.441<span class="d">0.411 to 0.483</span></td><td>0.290</td><td>7%</td><td>0.19 / -0.00</td></tr>
+<tr><td>942</td><td>GRU, decayed fill, all sensors</td><td>0.8701</td><td>0.8906</td><td>+0.0205</td><td>0.946</td><td>0.402<span class="d">0.371 to 0.447</span></td><td>0.270</td><td>15%</td><td>0.18 / -0.00</td></tr></tbody>
+    </table></div>
+    <p class="note">Stale: block mask, sensor-0 age 3 or more at the origin. Excess: MSE above the 24-step window Kalman filter on the same windows. Removed: share of the starter GRU's stale excess. Persistence trust is not measured.</p>
+  </details>
+  <details><summary>E11: coverage and width of 90% intervals (mean of 5 inits)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Model, interval</th><th>Cov. scatter</th><th>Cov. block</th><th>Block age 0</th><th>Block 1-2</th><th>Block 3+<span class="d">range over inits</span></th><th>3+, 10 more draws</th><th>Other sensor stale</th><th>Width block</th><th>Width 3+</th><th>Infinite</th></tr></thead>
+      <tbody><tr><td>940</td><td>starter GRU, one quantile, scatter calibration</td><td>0.891</td><td>0.874</td><td>0.897</td><td>0.849</td><td>0.804<span class="d">0.795 to 0.826</span></td><td>0.868</td><td>0.884</td><td>1.460</td><td>1.455</td><td>0</td></tr>
+<tr><td>940</td><td>starter GRU, one quantile, + synthetic outages</td><td>0.891</td><td>0.873</td><td>0.897</td><td>0.858</td><td>0.795<span class="d">0.779 to 0.816</span></td><td>0.866</td><td>0.885</td><td>1.457</td><td>1.451</td><td>0</td></tr>
+<tr><td>940</td><td>starter GRU, per age bin, scatter calibration</td><td>0.898</td><td>0.892</td><td>0.890</td><td>0.886</td><td>0.901<span class="d">0.874 to 0.916</span></td><td>0.925</td><td>0.878</td><td>1.505</td><td>1.747</td><td>0</td></tr>
+<tr><td>940</td><td>starter GRU, per age bin, + synthetic outages</td><td>0.895</td><td>0.879</td><td>0.883</td><td>0.908</td><td>0.855<span class="d">0.842 to 0.868</span></td><td>0.895</td><td>0.869</td><td>1.469</td><td>1.680</td><td>0</td></tr>
+<tr><td>940</td><td>decayed fill, one quantile, scatter calibration</td><td>0.897</td><td>0.889</td><td>0.899</td><td>0.874</td><td>0.860<span class="d">0.842 to 0.874</span></td><td>0.881</td><td>0.886</td><td>1.467</td><td>1.462</td><td>0</td></tr>
+<tr><td>940</td><td>decayed fill, one quantile, + synthetic outages</td><td>0.889</td><td>0.882</td><td>0.894</td><td>0.862</td><td>0.849<span class="d">0.837 to 0.863</span></td><td>0.875</td><td>0.881</td><td>1.448</td><td>1.441</td><td>0</td></tr>
+<tr><td>940</td><td>decayed fill, per age bin, scatter calibration</td><td>0.900</td><td>0.899</td><td>0.889</td><td>0.895</td><td>0.932<span class="d">0.916 to 0.953</span></td><td>0.924</td><td>0.877</td><td>1.497</td><td>1.692</td><td>0</td></tr>
+<tr><td>940</td><td>decayed fill, per age bin, + synthetic outages</td><td>0.894</td><td>0.879</td><td>0.880</td><td>0.902</td><td>0.869<span class="d">0.863 to 0.879</span></td><td>0.892</td><td>0.866</td><td>1.452</td><td>1.617</td><td>0</td></tr>
+<tr><td>941</td><td>starter GRU, one quantile, scatter calibration</td><td>0.903</td><td>0.889</td><td>0.890</td><td>0.897</td><td>0.884<span class="d">0.864 to 0.899</span></td><td>0.872</td><td>0.901</td><td>1.728</td><td>1.725</td><td>0</td></tr>
+<tr><td>941</td><td>starter GRU, one quantile, + synthetic outages</td><td>0.910</td><td>0.896</td><td>0.898</td><td>0.912</td><td>0.886<span class="d">0.869 to 0.904</span></td><td>0.877</td><td>0.911</td><td>1.756</td><td>1.750</td><td>0</td></tr>
+<tr><td>941</td><td>starter GRU, per age bin, scatter calibration</td><td>0.907</td><td>0.909</td><td>0.881</td><td>0.956</td><td>0.985<span class="d">0.985 to 0.985</span></td><td>0.943</td><td>0.893</td><td>1.726</td><td>1.965</td><td>455</td></tr>
+<tr><td>941</td><td>starter GRU, per age bin, + synthetic outages</td><td>0.907</td><td>0.908</td><td>0.886</td><td>0.956</td><td>0.965<span class="d">0.949 to 0.975</span></td><td>0.919</td><td>0.897</td><td>1.794</td><td>2.102</td><td>0</td></tr>
+<tr><td>941</td><td>decayed fill, one quantile, scatter calibration</td><td>0.903</td><td>0.894</td><td>0.894</td><td>0.912</td><td>0.888<span class="d">0.859 to 0.919</span></td><td>0.886</td><td>0.906</td><td>1.720</td><td>1.716</td><td>0</td></tr>
+<tr><td>941</td><td>decayed fill, one quantile, + synthetic outages</td><td>0.908</td><td>0.898</td><td>0.897</td><td>0.919</td><td>0.892<span class="d">0.864 to 0.919</span></td><td>0.890</td><td>0.911</td><td>1.738</td><td>1.733</td><td>0</td></tr>
+<tr><td>941</td><td>decayed fill, per age bin, scatter calibration</td><td>0.908</td><td>0.911</td><td>0.885</td><td>0.966</td><td>0.979<span class="d">0.970 to 0.985</span></td><td>0.955</td><td>0.899</td><td>1.719</td><td>1.924</td><td>455</td></tr>
+<tr><td>941</td><td>decayed fill, per age bin, + synthetic outages</td><td>0.907</td><td>0.907</td><td>0.888</td><td>0.963</td><td>0.951<span class="d">0.944 to 0.955</span></td><td>0.927</td><td>0.901</td><td>1.757</td><td>1.999</td><td>0</td></tr>
+<tr><td>942</td><td>starter GRU, one quantile, scatter calibration</td><td>0.901</td><td>0.890</td><td>0.902</td><td>0.929</td><td>0.825<span class="d">0.815 to 0.838</span></td><td>0.844</td><td>0.884</td><td>2.903</td><td>2.898</td><td>0</td></tr>
+<tr><td>942</td><td>starter GRU, one quantile, + synthetic outages</td><td>0.915</td><td>0.898</td><td>0.909</td><td>0.940</td><td>0.837<span class="d">0.827 to 0.850</span></td><td>0.855</td><td>0.892</td><td>2.980</td><td>2.973</td><td>0</td></tr>
+<tr><td>942</td><td>starter GRU, per age bin, scatter calibration</td><td>0.905</td><td>0.924</td><td>0.905</td><td>0.918</td><td>0.999<span class="d">0.994 to 1.000</span></td><td>0.998</td><td>0.889</td><td>3.213</td><td>5.486</td><td>400</td></tr>
+<tr><td>942</td><td>starter GRU, per age bin, + synthetic outages</td><td>0.906</td><td>0.904</td><td>0.899</td><td>0.940</td><td>0.909<span class="d">0.890 to 0.925</span></td><td>0.914</td><td>0.883</td><td>3.021</td><td>3.480</td><td>0</td></tr>
+<tr><td>942</td><td>decayed fill, one quantile, scatter calibration</td><td>0.903</td><td>0.899</td><td>0.906</td><td>0.940</td><td>0.852<span class="d">0.844 to 0.861</span></td><td>0.865</td><td>0.890</td><td>2.898</td><td>2.894</td><td>0</td></tr>
+<tr><td>942</td><td>decayed fill, one quantile, + synthetic outages</td><td>0.906</td><td>0.904</td><td>0.911</td><td>0.940</td><td>0.862<span class="d">0.844 to 0.884</span></td><td>0.869</td><td>0.896</td><td>2.929</td><td>2.923</td><td>0</td></tr>
+<tr><td>942</td><td>decayed fill, per age bin, scatter calibration</td><td>0.904</td><td>0.929</td><td>0.911</td><td>0.926</td><td>1.000<span class="d">1.000 to 1.000</span></td><td>0.999</td><td>0.897</td><td>3.214</td><td>5.535</td><td>400</td></tr>
+<tr><td>942</td><td>decayed fill, per age bin, + synthetic outages</td><td>0.901</td><td>0.906</td><td>0.903</td><td>0.945</td><td>0.904<span class="d">0.890 to 0.913</span></td><td>0.912</td><td>0.890</td><td>2.957</td><td>3.278</td><td>0</td></tr></tbody>
+    </table></div>
+    <p class="note">Width: full interval width in raw units, mean over finite intervals. Infinite: number of evaluation windows (over 5 inits) with an infinite interval, because the calibration bin was too small.</p>
+  </details>
+  <details><summary>Exposure: how many windows and outages are behind each number</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Dev windows</th><th>Share stale scatter / block</th><th>Stale windows (block)</th><th>Distinct outages</th><th>Sensor-0 readings per window scatter / block</th><th>E11 halves</th><th>Stale calibration windows, scatter</th><th>Stale calibration windows, + outages</th><th>E11 stale windows / outages</th><th>Outages in 10 more draws</th></tr></thead>
+      <tbody><tr><td>940</td><td>931</td><td>0.021 / 0.206</td><td>192</td><td>22</td><td>17.2 / 17.1</td><td>452 / 452</td><td>9 / 11</td><td>187 / 183</td><td>190 / 23</td><td>228</td></tr>
+<tr><td>941</td><td>938</td><td>0.014 / 0.213</td><td>200</td><td>21</td><td>17.5 / 17.3</td><td>458 / 452</td><td>4 / 9</td><td>198 / 170</td><td>198 / 21</td><td>232</td></tr>
+<tr><td>942</td><td>935</td><td>0.020 / 0.190</td><td>178</td><td>23</td><td>17.3 / 17.5</td><td>457 / 452</td><td>7 / 11</td><td>160 / 206</td><td>173 / 22</td><td>235</td></tr></tbody>
+    </table></div>
+  </details>
+  <details><summary>Reproduce</summary>
+<pre>P=python   # Python 3, NumPy; run from the repository root
+$P research/e10_decayed_fill.py     # trains the decayed-fill GRUs, writes results/e10_decayed_fill.json
+$P research/e11_age_conformal.py    # no training, writes results/e11_age_conformal.json
+$P research/test_research.py && $P report/build_step2.py</pre>
+    <p class="note">CPU only. Both scripts take under a minute on 10 cores.</p></details>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip');
+    tip.hidden = false;
+    var x = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  });
+})();
+</script>
