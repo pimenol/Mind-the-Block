@@ -135,6 +135,22 @@ def test_real_data_no_test_period():
   assert d['train_observed'].shape[1] == 6 and d['dev_target'].ndim == 1
 
 
+def test_decay_fill_and_outage_mask():
+  import e10_decayed_fill as e10
+  import e11_age_conformal as e11
+  d = load(941)
+  for kind in ['scatter', 'block']:
+    s = make_split(d, 'dev', kind, 961, 'zero')
+    # r = 1 at every lag gives back the starter forward fill
+    assert np.allclose(e10.decay_x(s, d, np.ones((6, e10.MAXLAG + 1)), range(6)), s['x'])
+    s2 = e11.split_from_mask(d, impose(d['dev_observed'], kind, 961)[1])
+    assert np.array_equal(s2['ends'], s['ends']) and np.allclose(s2['x'], s['x']) and np.allclose(s2['y'], s['y'])
+  for seed in [940, 961]:
+    assert np.array_equal(e11.outage_mask(d['dev_observed'], 8, seed), impose(d['dev_observed'], 'block', seed)[1])
+  m = e11.outage_mask(d['dev_observed'], 16, 5)
+  assert np.array_equal(m.sum(0), impose(d['dev_observed'], 'block', 5)[1].sum(0))
+
+
 if __name__ == '__main__':
   for name, fn in list(globals().items()):
     if name.startswith('test_'):
