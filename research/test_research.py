@@ -1,7 +1,6 @@
 """Checks for the research helpers. Run: python research/test_research.py"""
 import common  # noqa: F401  (sets thread env vars first)
-from common import (SEEDS, fill_age, load, make_split, masked, train_gru,
-                    rmse)
+from common import SEEDS, load, make_split, masked, rmse, train_gru
 import numpy as np
 import json
 from pathlib import Path

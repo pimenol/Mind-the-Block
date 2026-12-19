@@ -38,16 +38,14 @@ p { margin: 0; } section { display: grid; gap: 14px; }
 .lede { font-size: 1.15rem; color: var(--fg2); max-width: 66ch; }
 .claim { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
 .claim strong { color: var(--accent); }
-code, .num { font-family: var(--mono); font-size: .9em; }
+code { font-family: var(--mono); font-size: .9em; }
 ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .tablewrap, .svgwrap { overflow-x: auto; }
 table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
 th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 th { font-weight: 600; color: var(--fg2); background: var(--panel); position: sticky; top: 0; }
 td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
-td.wrap, th.wrap { white-space: normal; text-align: left; min-width: 16ch; }
 td .d { display: block; color: var(--muted); font-size: .78rem; }
-.verdicts td { vertical-align: top; }
 .chip { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
 .chip.ok { background: var(--chip-ok); color: var(--chip-ok-fg); }
 .chip.no { background: var(--chip-no); color: var(--chip-no-fg); }

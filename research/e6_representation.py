@@ -27,6 +27,7 @@ import numpy as np
 import oracle
 import e2_block_position as e2
 import e3_window_oracle as e3
+import e4_training_masks as e4
 from starter import sigmoid
 
 STALE = 3
@@ -144,11 +145,11 @@ def held_sensor0(seed, d, m, models, mode):
   means, covs, t, c = oracle.kalman_states(s['raw'], m, 'dev')
   rows, hs, ks, halves = [], [], [], []
   for k in HOLDS:
-    x, _, use, start, age0 = e2.intervene(s, d, 0, [0], mode, block=k)
+    x, _, _, _, age0 = e2.intervene(s, d, 0, [0], mode, block=k)
     # The held value is the reading at ends - k. Keep windows where it is real.
     ok = s['valid'][ends - k, 0]
     lag = age0.astype(int)
-    gs = np.mean([e4_sens(mm, x, lag) for mm in models], 0)
+    gs = np.mean([e4.gru_sensitivity(mm, x, lag) for mm in models], 0)
     st = ends - lag
     use2 = np.ones((len(ends), int(lag.max()) + 1, 6), bool)
     use2[:, 1:, 0] = False
@@ -168,13 +169,6 @@ def held_sensor0(seed, d, m, models, mode):
   a_tr, a_te = standardize(hs[half], hs[~half])
   w = ridge(a_tr, ks[half])
   return dict(curve=rows, k_decode_r2=r2(apply(w, a_te), ks[~half]))
-
-
-def e4_sens(model, x, age0, delta=.1):
-  xp = x.copy()
-  rows = np.arange(x.shape[1])[None] >= (x.shape[1] - 1 - age0)[:, None]
-  xp[:, :, 0] += delta * rows
-  return (model.predict(xp) - model.predict(x)) / delta
 
 
 def per_seed(seed):
@@ -222,15 +216,14 @@ def per_seed(seed):
       res.setdefault('probe_within_stale', []).append(
           probes(h_mixed[ws_tr], l_tr[ws_tr], h_te[ws_te], l_te[ws_te], rng))
       # Age regression among stale windows (age >= 1): calibration by bin.
-      st_tr, st_te = age_tr >= 1, age_te >= 1
-      a_tr, a_te = standardize(h_mixed[st_tr], h_te[st_te])
-      w = ridge(a_tr, np.log1p(age_tr[st_tr]))
+      a_tr, a_te = standardize(h_mixed[ws_tr], h_te[ws_te])
+      w = ridge(a_tr, np.log1p(age_tr[ws_tr]))
       pred_age = np.expm1(apply(w, a_te))
       calib = []
       for lo, hi in common.AGE_BINS[1:]:
-        sel = (age_te[st_te] >= lo) & (age_te[st_te] <= hi)
+        sel = (age_te[ws_te] >= lo) & (age_te[ws_te] <= hi)
         calib.append(float(pred_age[sel].mean()) if sel.any() else None)
-      res.setdefault('age_r2_stale', []).append(r2(apply(w, a_te), np.log1p(age_te[st_te])))
+      res.setdefault('age_r2_stale', []).append(r2(apply(w, a_te), np.log1p(age_te[ws_te])))
       res.setdefault('age_calibration', []).append(calib)
       # Readout refit cells. Fit sets: own training windows, and mixed windows.
       e_gru = (mm.predict(devB[mode]['x']) - devB[mode]['y']) ** 2

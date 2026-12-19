@@ -155,9 +155,8 @@ def cached_model(name, build):
   MODELS.mkdir(parents=True, exist_ok=True)
   path = MODELS / f'{name}.npz'
   if path.exists():
-    p = dict(np.load(path))
     model = GRU(18, 0)
-    model.p = {k: (v if v.ndim else np.array(v)) for k, v in p.items()}
+    model.p = dict(np.load(path))
     return model
   model = build()
   np.savez(path, **model.p)

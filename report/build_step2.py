@@ -28,7 +28,6 @@ COL = {'kalman': 'var(--s2)', 'gru': 'var(--s1)', 'gru_age': 'var(--muted)', 'de
        'marginal_scatter': 'var(--s1)', 'marginal_aug': 'var(--s4)', 'age_scatter': 'var(--s5)', 'age_aug': 'var(--s3)'}
 NAME = {'kalman': 'Kalman filter (best possible)', 'gru': 'GRU, starter (forward fill)', 'gru_age': 'GRU with age input',
         'decay0': 'GRU, decayed fill on sensor 0 only', 'decay': 'GRU, decayed fill on all sensors',
-        'persistence': 'Persistence', 'decayed_persistence': 'Decayed persistence (no training)',
         'gru_fresh': 'Starter GRU, fresh windows (age 0)', 'gru_stale': 'Starter GRU, stale windows (age 3+)',
         'decay_fresh': 'Decayed fill, fresh windows', 'decay_stale': 'Decayed fill, stale windows',
         'marginal_scatter': 'One quantile, scatter calibration', 'marginal_aug': 'One quantile, + synthetic outages',
@@ -373,7 +372,6 @@ subs = {
 }
 
 
-
 def render(template, values, out):
   html = (ROOT / 'report' / template).read_text()
   for k, v in values.items():
@@ -388,5 +386,3 @@ render('template_step2.html', subs, 'step2.html')
 ru = {k: tr(v) for k, v in subs.items()}
 ru['INF_SEEDS'] = ' и '.join(map(str, inf_seeds))
 render('template_step2_ru.html', ru, 'step2_ru.html')
-for k in ['REMOVED', 'T9_DEC', 'C1', 'C2', 'C3', 'W_ALL', 'W_STALE', 'EX_MS', 'EX_AA']:
-  print(k, subs[k])

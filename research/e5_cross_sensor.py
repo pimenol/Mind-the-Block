@@ -9,7 +9,7 @@ model use the remaining cross-sensor information without oracle knowledge?
    lambda = 1 (not tuned on dev). This is a learned, non-oracle reference.
 """
 import common
-from common import INITS, SEEDS, get_model, load, make_split, rmse, run_parallel, save, summarize, train_set
+from common import INITS, SEEDS, get_model, load, make_split, run_parallel, save, train_set
 import numpy as np
 import oracle
 

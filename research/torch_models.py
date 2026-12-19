@@ -99,11 +99,11 @@ class Model:
     return np.concatenate([f[1][layer][:, -1].numpy() for f in self._run(x, self.net.features)]).astype(float)
 
 
-def train(arch, tx, ty, data_seed, init, epochs=12, per_epoch=1600, lr=LR, wd=WD, **kw):
+def train(arch, tx, ty, data_seed, init, epochs=12, per_epoch=1600):
   s = data_seed + 1000 * init
   torch.manual_seed(s)
-  net = ARCH[arch](tx.shape[2], **kw)
-  opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=wd)
+  net = ARCH[arch](tx.shape[2])
+  opt = torch.optim.AdamW(net.parameters(), lr=LR, weight_decay=WD)
   rng = np.random.default_rng(s)
   X, Y = torch.as_tensor(tx, dtype=torch.float32), torch.as_tensor(ty, dtype=torch.float32)
   net.train()
@@ -119,12 +119,12 @@ def train(arch, tx, ty, data_seed, init, epochs=12, per_epoch=1600, lr=LR, wd=WD
   return Model(net)
 
 
-def cached(arch, name, build, n_in=18):
+def cached(arch, name, build):
   """Load results/models/{name}.pt, or call build() and save the weights."""
   common.MODELS.mkdir(parents=True, exist_ok=True)
   path = common.MODELS / f'{name}.pt'
   if path.exists():
-    net = ARCH[arch](n_in)
+    net = ARCH[arch]()
     net.load_state_dict(torch.load(path))
     return Model(net)
   model = build()

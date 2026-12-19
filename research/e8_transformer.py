@@ -128,7 +128,7 @@ def per_seed(seed):
   out = dict(seed=seed, window_oracle_gap=kf_gap, n_stale=int(stale.sum()), arms={})
   numpy_gru = [get_model(d, seed, 'scatter', 'zero', i) for i in INITS]
   out['arms']['gru_scatter'] = evaluate(numpy_gru, 'zero')
-  for arm, (arch, kind, mode, target, epochs) in ARMS.items():
+  for arm, (arch, _, mode, _, _) in ARMS.items():
     models = [arm_model(d, seed, arm, i, m) for i in INITS]
     r = evaluate(models, mode)
     hm, ht = [mm.hidden(x_mix[mode]) for mm in models], [mm.hidden(dev[mode][1]['x']) for mm in models]

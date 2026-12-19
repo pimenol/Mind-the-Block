@@ -19,7 +19,7 @@ They show how much of the stale excess is age-independent model error.
 """
 import common
 from common import (HORIZON, INITS, LOOKBACK, SEEDS, cached_model, feature_series,
-                    get_model, load, make_split, rmse, run_parallel, save,
+                    get_model, load, make_split, run_parallel, save,
                     stack_windows, summarize, train_gru)
 import numpy as np
 import oracle
@@ -49,12 +49,12 @@ def train_acf(d):
   return np.stack([acf(d['train_observed'][:, j]) for j in range(6)])
 
 
-def decay_x(s, d, r, sensors, mode='zero'):
+def decay_x(s, d, r, sensors):
   filled = s['filled'].copy()
   a = np.minimum(s['age'], MAXLAG).astype(int)
   for j in sensors:
     filled[:, j] = d['mean'][j] + r[j][a[:, j]] * (filled[:, j] - d['mean'][j])
-  series = feature_series(filled, s['valid'], s['age'], d['mean'], d['std'], mode)
+  series = feature_series(filled, s['valid'], s['age'], d['mean'], d['std'], 'zero')
   return stack_windows(series, s['ends'])
 
 
@@ -145,7 +145,7 @@ def per_seed(seed):
                          mse_fresh_block=float(kf['block'][fresh].mean() * std0 ** 2),
                          mse_stale_block_s0only=float(kf_s0[stale].mean() * std0 ** 2),
                          mse_fresh_block_s0only=float(kf_s0[fresh].mean() * std0 ** 2),
-                         sensitivity_s0=e4.by_bin(e4.kalman_sensitivity(seed, d, sB, m), a0B)))
+                         sensitivity_s0=e4.by_bin(e4.kalman_sensitivity(sB, m), a0B)))
   for arm in ['persistence', 'decayed_persistence']:
     eS = [(point('scatter', arm) - sS['y']) ** 2]
     eB = [(point('block', arm) - sB['y']) ** 2]

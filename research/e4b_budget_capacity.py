@@ -7,7 +7,7 @@ with more steps or units, the starter's failure is an optimization/capacity
 limit. If it stays, the plain-GRU input encoding is the bottleneck.
 """
 import common
-from common import AGE_BINS, AGE_LABELS, SEEDS, get_model, load, make_split, rmse, run_parallel, save, summarize
+from common import SEEDS, get_model, load, make_split, rmse, run_parallel, save, summarize
 import numpy as np
 from e4_training_masks import gru_sensitivity, by_bin
 

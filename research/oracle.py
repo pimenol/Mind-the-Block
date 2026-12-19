@@ -9,6 +9,8 @@ This is an analysis tool (it uses the true model), not a method.
 """
 import numpy as np
 
+from common import HORIZON
+
 PHI, Q, R = .88, .22 ** 2, .1 ** 2
 OFFSET = {'train': 0, 'dev': 2800}
 BIG = 1e8
@@ -35,19 +37,18 @@ def season(t):
   return c
 
 
-def kalman_forecast(raw, m, split, ends, sensors=None, horizon=6):
+def kalman_forecast(raw, m, split, ends, sensors=None):
   """Filter a partition (NaN = missing) from a stationary prior at the
-  partition start. Returns forecast mean and variance of x0[e+horizon] for
+  partition start. Returns forecast mean and variance of x0[e+HORIZON] for
   each window end e, in raw units. sensors limits which sensors are used."""
-  means, covs, t, c = kalman_states(raw, m, split, sensors)
-  return _forecast(means[ends], covs[ends], c, ends, m, horizon, len(raw), t)
+  means, covs, t, _ = kalman_states(raw, m, split, sensors)
+  return _forecast(means[ends], covs[ends], ends, m, t)
 
 
-def _forecast(mu, p, c, ends, m, horizon, n, t):
-  f = PHI ** horizon
-  extra = Q * sum(PHI ** (2 * j) for j in range(horizon))
-  tt = t[ends] + horizon
-  c_future = season(tt)
+def _forecast(mu, p, ends, m, t):
+  f = PHI ** HORIZON
+  extra = Q * sum(PHI ** (2 * j) for j in range(HORIZON))
+  c_future = season(t[ends] + HORIZON)
   w = m[:, 0]
   mean = (f * mu + c_future) @ w
   var = np.einsum('i,nij,j->n', w, f * f * p, w) + extra * (w @ w) + R
@@ -85,13 +86,11 @@ def kalman_states(raw, m, split, sensors=None):
   return means, covs, t, c
 
 
-def batched_restart(means, covs, t, c, raw, m, starts, stops, use, horizon=6,
-                    bump=None):
+def batched_restart(means, covs, t, c, raw, m, starts, stops, use, bump=None):
   """Per-window filters run in a batch. Window w restarts from the filtered
   state at starts[w]-1 and assimilates raw[starts[w]..stops[w]] using the
   boolean matrix use (windows x steps x 6). Missing readings get a huge
   noise variance, which is numerically the same as skipping them."""
-  nw = len(starts)
   mu = means[starts - 1].copy()
   p = covs[starts - 1].copy()
   h = m.T
@@ -118,5 +117,4 @@ def batched_restart(means, covs, t, c, raw, m, starts, stops, use, horizon=6,
     p_n = p_p - np.einsum('nij,jk,nkl->nil', gain, h, p_p)
     mu = np.where(live[:, None], mu_n, mu)
     p = np.where(live[:, None, None], p_n, p)
-  ends = stops
-  return _forecast(mu, p, c, ends, m, horizon, len(raw), t)
+  return _forecast(mu, p, stops, m, t)

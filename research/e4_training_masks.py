@@ -32,7 +32,7 @@ def gru_sensitivity(model, x, age0):
   return (model.predict(xp) - model.predict(x)) / DELTA
 
 
-def kalman_sensitivity(seed, d, s, m):
+def kalman_sensitivity(s, m):
   means, covs, t, c = oracle.kalman_states(s['raw'], m, 'dev')
   age0 = s['age_end'][:, 0].astype(int)
   starts = s['ends'] - age0
@@ -64,7 +64,7 @@ def per_seed(seed):
   sB0 = make_split(d, 'dev', 'block', seed + 20, 'zero')
   age0B = sB0['age_end'][:, 0]
   age0S = make_split(d, 'dev', 'scatter', seed + 20, 'zero')['age_end'][:, 0]
-  out['kalman_sensitivity'] = by_bin(kalman_sensitivity(seed, d, sB0, m), age0B)
+  out['kalman_sensitivity'] = by_bin(kalman_sensitivity(sB0, m), age0B)
   for mode in MODES:
     sS = make_split(d, 'dev', 'scatter', seed + 20, mode)
     sB = make_split(d, 'dev', 'block', seed + 20, mode)

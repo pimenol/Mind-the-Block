@@ -27,21 +27,21 @@ import e10_decayed_fill as e10
 
 ALPHA = .1
 SPLIT = 500
+RATE = .25  # as in starter.impose
 GROUPS = [(0, 0), (1, 2), (3, 10**6)]
-GROUP_LABELS = ['0', '1-2', '3+']
 CAL = {'scatter': ('scatter', 30), 'out4': (4, 31), 'out16': (16, 32)}
 EXTRA = 10
 MODELS = ['gru', 'decay']
 ARMS = ['marginal_scatter', 'marginal_aug', 'age_scatter', 'age_aug']
 
 
-def outage_mask(observed, length, seed, rate=.25):
+def outage_mask(observed, length, seed):
   """starter.impose block branch with a block length other than 8."""
   rng = np.random.default_rng(seed)
   mask = np.zeros(observed.shape, bool)
   n = len(observed)
   for j in range(observed.shape[1]):
-    count = int(rate * np.isfinite(observed[:, j]).sum())
+    count = int(RATE * np.isfinite(observed[:, j]).sum())
     blocks = rng.permutation(int(np.ceil(n / length)))
     order = np.concatenate([np.arange(b * length, min((b + 1) * length, n)) for b in blocks])
     mask[order[np.isfinite(observed[order, j])][:count], j] = True
@@ -52,7 +52,7 @@ def get_mask(obs, kind, seed):
   return impose(obs, kind, seed)[1] if isinstance(kind, str) else outage_mask(obs, kind, seed)
 
 
-def split_from_mask(d, mask, mode='zero'):
+def split_from_mask(d, mask):
   """make_split on dev with a given artificial mask."""
   raw = d['dev_observed'].copy()
   raw[mask] = np.nan
@@ -60,7 +60,7 @@ def split_from_mask(d, mask, mode='zero'):
   filled, valid, age = fill_age(raw, mean)
   ends = ends_for(len(raw))
   ends = ends[~d['dev_natural_missing'][ends + HORIZON, 0]]
-  x = stack_windows(feature_series(filled, valid, age, mean, std, mode), ends)
+  x = stack_windows(feature_series(filled, valid, age, mean, std, 'zero'), ends)
   y = (d['dev_target'][ends + HORIZON] - mean[0]) / std[0]
   return dict(x=x, y=y, ends=ends, filled=filled, valid=valid, age=age, age_end=age[ends])
 

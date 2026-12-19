@@ -77,7 +77,7 @@ def per_seed(seed):
   std0 = d['std'][0]
   m, _ = oracle.recover(seed)
   data = mixed_with_teacher(d, seed, m)
-  x, y, t_mean, t_sd, age0_tr = data
+  _, y, t_mean, t_sd, age0_tr = data
   sS = make_split(d, 'dev', 'scatter', seed + 20, 'zero')
   sB = make_split(d, 'dev', 'block', seed + 20, 'zero')
   y_raw = d['dev_target'][sB['ends'] + 6]

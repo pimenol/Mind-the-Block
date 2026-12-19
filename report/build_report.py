@@ -26,7 +26,6 @@ COL = {'gru': 'var(--s1)', 'kalman': 'var(--s2)', 'persistence': 'var(--s3)', 'g
        'seed940': 'var(--s1)', 'seed941': 'var(--s3)', 'seed942': 'var(--s4)',
        'teach': 'var(--s1)', 'over5': 'var(--s3)', 'teach48': 'var(--s5)'}
 NAME = {'gru': 'GRU (learned model)', 'kalman': 'Kalman filter (best possible)', 'persistence': 'Persistence (repeat last value)',
-        'gru_block': 'GRU, block-trained', 'gru_big': 'GRU, block-trained, 4x steps, 32 units',
         'gru_mixed': 'GRU, mixed-trained, real targets', 'probe_sc': 'Memory of scatter-trained GRU',
         'probe_mx': 'Memory of mixed-trained GRU', 'probe_ctrl': 'Control: shuffled labels',
         'probe_in': 'Input window (upper limit)', 'refit_lin': 'New linear readout', 'refit_quad': 'New quadratic readout',
@@ -395,7 +394,6 @@ def factorial_table():
 
 
 # ---------------------------------------------------------------- summary numbers used in text
-oracle_share = [100 - p for p in excess_pct]
 others_gru = [e2cell(s, 'others', 0, 'gru_scatter') for s in SEEDS]
 others_kf = [e2cell(s, 'others', 0, 'kalman') for s in SEEDS]
 s0_gru = [e2cell(s, 's0', 0, 'gru_scatter') for s in SEEDS]
@@ -506,7 +504,6 @@ def e7_table():
 # Numbers for the text.
 pr_sc = [probe(s, 'scatter/zero', 'linear') for s in SEEDS]
 pr_mx = [probe(s, 'mixed/zero', 'linear') for s in SEEDS]
-pr_sel = [probe(s, a, 'linear') - probe(s, a, 'linear_control') for s in SEEDS for a in ['scatter/zero', 'mixed/zero']]
 h5a_hits = sum(probe(s, 'mixed/zero', 'linear') >= .75 and
                probe(s, 'mixed/zero', 'linear') - probe(s, 'mixed/zero', 'linear_control') >= .15 for s in SEEDS)
 pw = [probe(s, a, 'linear', 'probe_within_stale') for s in SEEDS for a in ['scatter/zero', 'mixed/zero']]
@@ -529,7 +526,6 @@ o5_sens0 = [E7[s]['arms']['over5']['sensitivity_s0'][0]['value'] for s in SEEDS]
 real_sens0 = [E7[s]['arms']['real']['sensitivity_s0'][0]['value'] for s in SEEDS]
 o5_fresh = [E7[s]['arms']['over5']['excess_fresh']['mean'] for s in SEEDS]
 real_fresh = [E7[s]['arms']['real']['excess_fresh']['mean'] for s in SEEDS]
-o5_ratio = [E7[s]['arms']['over5']['excess_vs_real'] for s in SEEDS]
 assert all(a > b for a, b in zip(o5_fresh, real_fresh)) and all(a < b for a, b in zip(o5_sens0, real_sens0))
 e48_ratio = [E7[s]['arms'][a]['excess_vs_real'] for s in SEEDS for a in ['real_e48', 'teach0.0_e48']]
 e48_sens9 = [E7[s]['arms'][a]['sensitivity_s0'][-1]['value'] for s in SEEDS for a in ['real_e48', 'teach0.0_e48']]
@@ -545,10 +541,6 @@ dose = per_seed_arrow([E7[s]['arms']['teach0.0']['excess_stale']['mean'] for s i
 fresh_shift = per_seed_arrow(real_fresh, o5_fresh)
 n_worse = sum(r < 0 for r in removed)
 
-def pct(vals):
-  return f'{100 * min(vals):.0f}% to {100 * max(vals):.0f}%'
-
-
 subs = {
     'EXPOSURE_ROWS': exposure_table(), 'BASELINE_ROWS': baseline_table(), 'FRESH_STALE_ROWS': fresh_stale_table(),
     'E2_ROWS': e2_table(), 'TRAIN_ROWS': training_table(), 'E4B_ROWS': e4b_table(), 'FACTORIAL_ROWS': factorial_table(),
@@ -556,18 +548,17 @@ subs = {
     'E2_CHARTS': e2_charts, 'MASK_DIAGRAM': mask_diagram(), 'STALE_DIAGRAM': stale_diagram(),
     'EXPOSURE_CHART': exposure_chart, 'BASELINE_CHART': baseline_chart, 'TRAIN_CHART': train_chart, 'FACTORIAL_CHART': factorial_chart, 'SENS_CHART': sens_chart, 'PAIRED_CHART': paired_chart,
     'EXCESS_RANGE': f'{min(excess_pct):.0f}% to {max(excess_pct):.0f}%',
-    'ORACLE_RANGE': f'{min(oracle_share):.0f}% to {max(oracle_share):.0f}%',
     'OTHERS_GRU': rng(others_gru), 'OTHERS_KF': rng(others_kf), 'S0_GRU': rng(s0_gru), 'S0_KF': rng(s0_kf),
     'AGE_VS_ZERO': f'{age_vs_zero:.4f}', 'FAC_SHARE': fac_share,
     'PROBE_CHART': probe_chart, 'HELD_CHART': held_chart, 'REFIT_CHART': refit_chart, 'RATIO_CHART': ratio_chart,
     'E7_SENS_CHART': e7_sens_chart, 'E6_ROWS': e6_table(), 'E7_ROWS': e7_table(),
-    'PR_SC': rng(pr_sc, 2), 'PR_MX': rng(pr_mx, 2), 'PR_SEL': rng(pr_sel, 2), 'H5A_HITS': str(h5a_hits),
+    'PR_SC': rng(pr_sc, 2), 'PR_MX': rng(pr_mx, 2), 'H5A_HITS': str(h5a_hits),
     'PW': rng(pw, 2), 'PW_IN': rng(pw_in, 2), 'RADIUS': rng(radius, 2), 'K_R2': f(max(k_r2), 2),
     'STEP_RATIO': rng(step_ratio, 2), 'REMOVED_MAX': f'{100 * max(removed):.0f}%',
     'HELD_GRU': f'{held_gru0:.2f} → {held_gru16:.2f}', 'HELD_KF': f'{held_kf0:.2f} → {held_kf16:.2f}',
     'T0_RATIO': rng(t0_ratio, 2), 'T0_SENS9': rng(t0_sens9, 2), 'T0_VS_T1': rng(t0_vs_t1, 2), 'A1_RATIO': rng(a1_ratio, 2),
-    'ACORR': rng(acorr, 2), 'O5_SENS0': rng(o5_sens0, 2), 'REAL_SENS0': rng(real_sens0, 2), 'O5_RATIO': rng(o5_ratio, 2),
-    'O5_FRESH': rng(o5_fresh), 'REAL_FRESH': rng(real_fresh), 'E48_RATIO': rng(e48_ratio, 2), 'E48_SENS9': rng(e48_sens9, 2),
+    'ACORR': rng(acorr, 2), 'O5_SENS0': rng(o5_sens0, 2), 'REAL_SENS0': rng(real_sens0, 2),
+    'E48_RATIO': rng(e48_ratio, 2), 'E48_SENS9': rng(e48_sens9, 2),
     'KF9': rng(kf9, 2), 'DOSE': dose, 'FRESH_SHIFT': fresh_shift, 'N_WORSE': str(n_worse), 'N_REFIT': str(len(removed)),
     'KF_SENS_0': f(kf_sens[0], 2), 'KF_SENS_9': f(kf_sens[-1], 2), 'GRU_SENS_0': f(gru_sens[0], 2), 'GRU_SENS_9': f(gru_sens[-1], 2),
 }
@@ -576,8 +567,8 @@ subs = {
 E8 = by_seed('e8_transformer')
 E9 = {r['target']: r for r in R['e9_beijing']}
 STATIONS = list(E9)
-COL.update({'tgru': 'var(--s3)', 'tf': 'var(--s5)', 'tf_mixed': 'var(--s4)', 'ref': 'var(--s2)'})
-NAME.update({'tgru': 'GRU in PyTorch, Adam', 'tf': 'Transformer, scatter-trained', 'tf_mixed': 'Transformer, mixed-trained',
+COL.update({'tgru': 'var(--s3)', 'tf': 'var(--s5)', 'ref': 'var(--s2)'})
+NAME.update({'tgru': 'GRU in PyTorch, Adam', 'tf': 'Transformer, scatter-trained',
              'ref': 'Age-aware linear reference (ridge)'})
 
 
@@ -718,6 +709,3 @@ def render(template, values, out):
 
 render('template.html', subs, 'report.html')
 render('template_ru.html', {k: tr(v) for k, v in subs.items()}, 'report_ru.html')
-for k in ['EXCESS_RANGE', 'ORACLE_RANGE', 'OTHERS_GRU', 'OTHERS_KF', 'S0_GRU', 'S0_KF', 'AGE_VS_ZERO']:
-  print(k, subs[k])
-print('sens kf', [round(x, 2) for x in kf_sens], 'gru', [round(x, 2) for x in gru_sens])
