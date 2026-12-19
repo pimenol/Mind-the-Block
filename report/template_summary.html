@@ -280,7 +280,7 @@ svg .target { fill: none; stroke: var(--fg); stroke-width: 2; }
   {{G.CHART}}
   <p class="prose">On scattered test gaps the pipeline changes MSE by {{G.F4_S}}. (Gaia's intervals come from her own bootstrap draws, so they can differ from section 6 in the first decimal.) After the freeze, Gaia doubled the budget on dev (600 + 600 updates against a GRU with 1,200). The scatter cost grows ({{G.F5_S}}, 600 → 1,200 updates), and the block change is {{G.F5_B}}. So the half budget does not explain the scatter cost. The weak 1-step fills are the likelier cause.</p>
   <div class="claim">
-    <p><strong>Gaia's reading.</strong> The filler replicates on test: its fills beat forward fill under block and value masks in 3 of 3 seeds. The forecast gain is concentrated on stale windows. At a matched budget it does not become a reliable gain over all windows, because stale windows are a minority and the pipeline loses some accuracy on fresh ones. All three registered test predictions were falsified.</p>
+    <p><strong>Gaia's reading.</strong> The filler replicates on test: its fills beat forward fill under block and value masks in 3 of 3 seeds. The forecast gain is concentrated on stale windows: test block RMSE where sensor 0 is 6+ steps old, GRU → pipeline, {{G.AGE6_TB}} (dev: {{G.AGE6_DEV}}). At a matched budget it does not become a reliable gain over all windows, because stale windows are a minority and the pipeline loses some accuracy on fresh ones (test block, age 0: {{G.AGE0_TB}}). All three registered test predictions were falsified.</p>
   </div>
 </section>
 

@@ -92,6 +92,12 @@ Then one short paragraph per hypothesis (Table 1 holds the verdicts):
 - **H6, noisy targets: rejected.** Trained on the clean Kalman-filter target, the GRU keeps {{S1.T0_RATIO}} of the stale excess, and its trust at age 9+ stays {{S1.T0_SENS9}}.
 - **Generality (one paragraph, Step 1c).** A small transformer: model-failure share {{S1.T1}}, trust at age 9+ {{S1.T2}}, near-uniform attention ({{S1.ATT}} per step). A PyTorch GRU with Adam: trust at age 9+ {{S1.T4}}. Real Beijing PM2.5 data: stale windows carry {{S1.R1}} of the GRU gap; the ridge reference trust falls with age, the GRU trust rises (3 of 3 stations); the cost there is small ({{S1.BJ_STALE_COST}}).
 
+**Gaia's independent exploration (E0 to E5, dev).** One paragraph, or a small table if space allows. Draft:
+
+> Working separately, Gaia reached the same diagnosis with the starter GRU at 600 updates. The block-minus-scatter MSE gap of the age-aware GRU is {{G.E0_GAP}}, and zeroing the age input changes it by at most {{G.E0_AGE}}. An 8-step outage that ends at the origin of sensor 0 costs {{G.E2_S0}} MSE; an early outage on any sensor costs at most {{G.E2_EARLY}}. Making only the last 4 steps scatter-like closes {{G.E3}} of the block gap. A GRU with a 2-step history has a lower block MSE than one with 24 steps in {{G.E4_HITS}} of 3 seeds ({{G.E4}}), so a longer history does not help under blocks. On the {{G.E5_N}} windows per seed whose ages at the origin match under both masks, the gap is {{G.E5_M}} (all windows: {{G.E5_ALL}}); it mostly disappears in {{G.E5_SMALL}} of 3 seeds. Mixed-mask training changes the block MSE by {{G.E5_MIX}}.
+
+Say how it fits: E2 and E3 support H1 and reject H2 with a different design; E5 is the age-matched comparison the course asks for; E0 shows the age input is not used.
+
 Figure 1: gap split into information lost and model failure, per seed (`report.html`, chart "gap").
 Figure 2: trust by age, Kalman filter vs GRU (`report.html`, chart "sens").
 Table 1: H1 to H6, T1 to T4, R1, R2 with verdict and key number (copy from `summary.html`, sections 2 and 3).
@@ -112,6 +118,16 @@ Mention: r is estimated from training data only; nothing is learned. Decayed per
 
 > A filler GRU with 6 outputs reads the starter's 18 features for the window ending at step t and guesses all six sensors at t. It uses the other sensors' readings at t and is causal. It is trained to rebuild readings hidden by artificial masks (16 scatter and 16 block windows per minibatch, 300 updates). The unchanged starter GRU then forecasts from inputs where every missing value is the filler's guess (300 updates). The missing flags and ages stay unchanged. The budget is 300 + 300 = 600 updates; the two models have about twice the parameters of one GRU.
 
+Why this design (one or two sentences): the filler estimates a missing reading from the other sensors at the same step, as BRITS does, but causally. Che et al.'s first criticism of two-stage methods applies (the filler is trained to rebuild readings, not for the forecast). Their second does not: the forecaster still gets the original mask and ages, so it knows which inputs were filled.
+
+Gaia's registered predictions (from her `research/solution/impute.md`). H-F1 and H-F2 were written before any filler was trained, P1 to P3 at the freeze, before any test data was read:
+
+- **H-F1.** On dev block masks, the filler's guesses for hidden readings 4 or more steps old have a lower squared error than forward fill. Falsified if not lower in 2 or more of 3 seeds.
+- **H-F2.** On dev block masks, fill-then-forecast has a lower forecast MSE than both the scatter-trained and the mixed-trained age-aware GRU, at the same 600-update budget. Falsifier 1: not below the mixed-trained GRU in 2 of 3 seeds (then the gain comes from exposure to long gaps, not from filling). Falsifier 2: scatter MSE more than 2% above the scatter-trained GRU in 2 of 3 seeds (then it is a trade-off, not a fix).
+- **P1.** On test block masks, the pipeline's MSE is below the scatter-trained GRU. Falsified if not in 2 of 3 seeds.
+- **P2.** Under the value mask, (a) both forward fill and the filler under-predict hidden readings, and (b) the filler's bias is smaller. Falsified if (a) or (b) fails in 2 of 3 seeds.
+- **P3.** (a) Value masks are harder than block masks for both models, and (b) the pipeline's value-mask MSE is below the scatter-trained GRU. Falsified if (a) or (b) fails in 2 of 3 seeds.
+
 ### 6.4 Téa's solution
 
 [To be written by Téa: method, budget, registered predictions, dev result, test result. Her code and results are not in this repository.]
@@ -128,7 +144,8 @@ One table with every registered claim and its falsifier, written before the run 
 - **C2 holds.** Per-age-bin quantiles with synthetic outages: stale coverage {{S2.C2}}, overall {{S2.C2_ALL}}. The intervals are {{S2.W_ALL}} wider overall and {{S2.W_STALE}} wider on stale windows.
 - **C3 holds.** Synthetic outages with one quantile: stale coverage {{S2.C3}}. The age bins do the work, not the extra data.
 - **Gaia, H-F1 supported.** On hidden readings 4+ steps old (dev block), fill MSE of the filler vs forward fill: {{G.F1}}. On 1-step gaps the filler is worse ({{G.F1_AGE1}} times forward fill).
-- **Gaia, H-F2 not supported (trade-off).** Block MSE vs the scatter-trained age-aware GRU: {{G.F3_B}}. Scatter: {{G.F3_S}}, more than 2% worse in {{G.SC_FAIL}} of 3 seeds.
+- **Gaia, H-F2 not supported (trade-off).** Block MSE vs the scatter-trained age-aware GRU: {{G.F3_B}}. It is below the mixed-trained GRU in {{G.F3_MIX_HITS}} of 3 seeds, so falsifier 1 does not trigger. Scatter: {{G.F3_S}}, more than 2% worse in {{G.SC_FAIL}} of 3 seeds, so falsifier 2 triggers: by the registered rule this is a trade-off, not a fix.
+- **Gaia, where the gain comes from (descriptive).** Block RMSE on windows where sensor 0 is 6 or more steps old ({{G.AGE6_N_DEV}} per seed), scatter-trained GRU → pipeline: {{G.AGE6_DEV}}. The likely cause of the scatter cost is the filler's weak 1-step fills (H-F1 above).
 
 ## 8. Final test (about 1.5 pages)
 
@@ -148,6 +165,12 @@ One table with every registered claim and its falsifier, written before the run 
 - **Gaia, P2 falsified in part (b).** Under the value mask both fills are biased low (3 of 3), but the filler is less biased in only {{G.P2B_HITS}} of 3 (signed error over all sensors, forward fill vs filler: {{G.BIAS}}). Its fill MSE is still lower than forward fill's in 3 of 3.
 - **Gaia, P3 falsified in part (a).** Value masks are harder than blocks in only {{G.P3A_HITS}} of 3. The pipeline beats the GRU under the value mask in {{G.P3B_HITS}} of 3: {{G.F4_V}}.
 
+- **Gaia, descriptive (not registered).** On scattered test gaps the pipeline changes MSE by {{G.F4_S}}. The filler's fill MSE is lower than forward fill's in 3 of 3 seeds (filler vs forward fill: block {{G.FILL_B}}; value {{G.FILL_V}}). The forecast gain stays on old windows: test block RMSE where sensor 0 is 6+ steps old ({{G.AGE6_N_TB}} windows per seed), GRU → pipeline: {{G.AGE6_TB}}; value mask: {{G.AGE6_TV}}. On fresh windows (age 0, test block) it loses some accuracy: {{G.AGE0_TB}}.
+
+Draft text for Gaia's conclusion:
+
+> The filler replicates on test: its fills beat forward fill under block and value masks in all three seeds. The forecast gain is concentrated on windows where sensor 0 is old. At a matched budget this does not become a reliable gain over all windows, because old windows are a minority, the forecaster loses some accuracy on fresh windows, and on test seed 940 has almost no block problem. All three registered test predictions were falsified.
+
 ### 8.3 Team comparison on the same test windows
 
 > Gaia's saved test errors pair with ours window by window (largest relative difference of the shared baseline {{S3.PAIR_DIFF}}). Against the age-aware starter GRU, on stale windows:
@@ -156,10 +179,16 @@ One table with every registered claim and its falsifier, written before the run 
 > On all scatter windows: fill-then-forecast {{S3.TM_PIPE_S}}; decayed fill {{S3.TM_DEC_S}}.
 > The filler reads the other sensors at the same step, so it can see that a hidden value is high. The decayed fill uses only the sensor's own past and cannot.
 
+### 8.4 Gaia's budget check after the freeze (dev only)
+
+> To check whether the scatter cost comes from the forecaster's half budget, Gaia doubled every budget on dev after the freeze (600 + 600 updates for the pipeline, 1,200 for the single GRU). This is exploration and does not change the frozen method. The pipeline's change in scatter MSE goes {{G.F5_S}} (600 → 1,200 updates), and in block MSE {{G.F5_B}}. On scattered gaps the single GRU gains more from the extra training than the pipeline does (3 of 3 seeds), so the half budget does not explain the scatter cost; the filler's weak 1-step fills remain the likelier cause.
+
 Figure 3: decayed fill, change in stale MSE on dev block, test block and test value (`final.html`, chart "change").
 Figure 4: signed error of the held value, forward vs decayed fill, block vs value (`final.html`, chart "fillerr").
 Figure 5: stale coverage by interval type, test block and value (`final.html`, chart "cover").
 Figure 6: team comparison on stale windows (`final.html`, chart "team_stale").
+Figure 7: fill-then-forecast against the scatter-trained GRU, change in MSE on dev and test, per seed with bootstrap intervals (`summary.html`, chart "gaia"). Alternative from Gaia's branch: `research/results/figures/f4_age_block_use.pdf` and `f4_age_value.pdf` (RMSE by sensor-0 age on test) or `f3_age.pdf` (dev). Her figures are git-ignored, so rebuild them with `python -m research.solution.plots`. They use another style (ggplot, Dark2); pick one style for the whole paper.
+Figure 8 (optional): Gaia's E3 mask swap (`research/results/figures/e3_mask_swap.pdf`, rebuild with `python -m research.run_experiments --plots-only`).
 Table 2: test verdicts T7 to L2 and P1 to P3 (`summary.html`, sections 5 and 7).
 Table 3 (appendix if space is short): per-seed test RMSE of every arm under the three masks (`final.html`, per-seed tables).
 
@@ -173,7 +202,8 @@ Must list:
 4. **Small evidence base.** 3 data seeds and one synthetic generator. The stale test windows of a seed come from only {{S3.OUT_B}} distinct block outages. The fix was not tested on the real data.
 5. **The reference.** The Kalman filter is a lower bound only when gaps are random.
 6. **Scale.** Only small models (8-unit GRU, one 32-unit check, a small transformer) at the course budget. More training starts to bend the trust curve (48 epochs) but keeps {{S1.E48_RATIO}} of the excess.
-7. **After the fact.** The test cannot be run again. A fill that combines the age discount with the other sensors would need a new test set.
+7. **Fill-then-forecast (Gaia).** Two models with about twice the parameters of one GRU. The filler is not trained for the forecast, is worse than forward fill on 1-step gaps ({{G.F1_AGE1}} times its error), and never saw value-dependent gaps in training. Its gain is on old windows, which are a minority, and all three of its registered test predictions were falsified.
+8. **After the fact.** The test cannot be run again. A fill that combines the age discount with the other sensors would need a new test set.
 
 ## 10. Conclusion (about 0.25 page)
 
@@ -187,7 +217,7 @@ Say in the paper (one paragraph) and include in the zip:
 - `python check_data.py` and `python research/test_research.py` (includes a test that research code never reads the test partition).
 - One script per experiment (`research/e0_*.py` to `research/e11_*.py`), one JSON per script in `results/`. The report pages are built from these files.
 - `final/final_step2.py` is the only code that reads the test arrays. It ran once; `final/frozen_models.sha256` holds the model hashes. `python final/final_step2.py --dry` runs the same code on dev.
-- Gaia's code is on branch `step1_gaia` (`research/solution/`, frozen at tag `freeze-gaia`). It must be pushed and added to the zip.
+- Gaia's code is on branch `step1_gaia` (`research/solution/`, frozen at tag `freeze-gaia`). It must be pushed and added to the zip. Her commands, from her repository root: `python -m research.run_experiments` (E0 to E5), `python -m research.solution.f1_filler`, `f2_forecaster`, `f3_evaluate`, `final` (the single test run, done once), `f5_budget`. Her outputs go to `research/results/`, which is git-ignored, so add the JSON files to the zip.
 - Leave out of the zip: `results/models/` (model cache, can be rebuilt), `data/real/` (downloaded).
 
 ## 12. Page budget (8 pages)

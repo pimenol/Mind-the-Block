@@ -40,6 +40,10 @@ def ci(c):
   return f'{pc(c["pct"])} [{c["lo"]:+.1f}, {c["hi"]:+.1f}]'
 
 
+def arrows(pairs, d=3):
+  return ', '.join(f'{s}: {a:.{d}f} → {b:.{d}f}' for s, (a, b) in zip(SEEDS, pairs))
+
+
 def span(vals, fmt):
   return f'{fmt(min(vals))} to {fmt(max(vals))}'
 
@@ -80,8 +84,14 @@ assert all(b < a for k in fill_mse for a, b in fill_mse[k])  # "the filler repli
 bias_fwd, bias_fil = [b['forward'] for b in g('f4.fill_bias_value')], [b['filler'] for b in g('f4.fill_bias_value')]
 gap940 = (G[940]['e0']['gap_age'], G[940]['f4']['e0_gap_block'])
 assert gap940[1] < .2 * gap940[0]
+age = {(part, b): [(o[part][b]['e0'], o[part][b]['pipeline']) for o in g('by_age')]
+       for part in ['dev_block', 'test_block', 'test_value'] for b in ['0', '6+']}
+age_n = {part: span([o[part]['6+']['n'] for o in g('by_age')], str) for part in ['dev_block', 'test_block', 'test_value']}
+# "the gain is concentrated on old windows": all 3 seeds on dev, 941 and 942 on test block; 942 loses on fresh test windows
+assert all(b < a for a, b in age['dev_block', '6+'])
+assert [b < a for a, b in age['test_block', '6+']] == [False, True, True] and age['test_block', '0'][2][1] > age['test_block', '0'][2][0]
 f5 = {k: ([r[k]['pct_600'] for r in g('f5')], [r[k]['pct_1200'] for r in g('f5')]) for k in ['scatter', 'block']}
-assert sum(b > a for a, b in zip(*f5['scatter'])) >= 2  # the scatter cost grows with budget
+assert sum(b > a for a, b in zip(*f5['scatter'])) == 3  # the scatter cost grows with budget in 3 of 3 seeds
 
 # Gaia chart: change in MSE against the scatter-trained age-aware GRU, dev and test
 COL.update({'g940': 'var(--s1)', 'g941': 'var(--s3)', 'g942': 'var(--s2)'})
@@ -115,6 +125,9 @@ gaia = {
     'GAP940': f'{gap940[1]:+.4f} on test, {gap940[0]:+.4f} on dev',
     'F5_S': ', '.join(f'{s}: {pc(a)} → {pc(b)}' for s, a, b in zip(SEEDS, *f5['scatter'])),
     'F5_B': ', '.join(f'{s}: {pc(a)} → {pc(b)}' for s, a, b in zip(SEEDS, *f5['block'])),
+    'AGE6_DEV': arrows(age['dev_block', '6+']), 'AGE6_TB': arrows(age['test_block', '6+']),
+    'AGE6_TV': arrows(age['test_value', '6+']), 'AGE0_TB': arrows(age['test_block', '0']),
+    'AGE6_N_DEV': age_n['dev_block'], 'AGE6_N_TB': age_n['test_block'], 'AGE6_N_TV': age_n['test_value'],
     'CHART': gaia_chart,
 }
 
