@@ -127,8 +127,9 @@ Numbers that later steps build on:
 - Seed 942 has about 3 times the error scale of the other seeds. A mean over
   seeds is dominated by 942. Always show per-seed values next to a mean.
 
-The full write-up is `report/report.html`. The source of truth for every number
-is `results/*.json`.
+The full write-up is `report/report.html`. `report/summary.html` has every result,
+including Gaia's work, on one page. The source of truth for every number is
+`results/*.json`.
 
 ## Commands
 
@@ -166,6 +167,8 @@ python report/build_step2.py               # results/e10,e11 + report/template_s
 python final/final_step2.py --dry          # the final-test code on dev; must give back the E10 numbers
 python final/compare_gaia.py               # pairs with Gaia's saved test errors -> results/final_compare.json
 python report/build_final.py               # results/final_*.json + report/template_final{,_ru}.html -> report/final{,_ru}.html
+python final/gaia_summary.py               # copies Gaia's saved E0-E5, F1, F3-F5 numbers -> results/gaia_summary.json
+python report/build_summary.py             # all results on one page: report/summary{,_ru}.html, and report/paper.md (paper content)
 ```
 
 `python final/final_step2.py` without `--dry` is the single test run. It is
@@ -254,7 +257,10 @@ report/report.html                            # built report (Steps 1 to 1c)
 report/template_step2{,_ru}.html, build_step2.py, i18n_ru_step2.py, step2{,_ru}.html   # separate Step 2 page, EN and RU
 report/template_final{,_ru}.html, build_final.py, i18n_ru_final.py, final{,_ru}.html   # final test page, EN and RU
 report/charts.py                              # SVG chart helpers shared by build_step2.py and build_final.py
+report/template_summary{,_ru}.html, build_summary.py, i18n_ru_summary.py, summary{,_ru}.html   # one page with every result and Gaia's work
+report/template_paper.md, paper.md           # what the 8-page paper must contain, numbers filled from results
 final/final_step2.py, frozen_models.sha256    # the only code that reads test_* arrays (run once), and the frozen model hashes
 final/compare_gaia.py                         # team comparison from saved per-window errors
+final/gaia_summary.py                         # Gaia's saved numbers -> results/gaia_summary.json
 results/final_step2.json, final_errors_*.npz, final_compare.json   # final test results
 ```
