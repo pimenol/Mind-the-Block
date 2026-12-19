@@ -169,6 +169,7 @@ python final/compare_gaia.py               # pairs with Gaia's saved test errors
 python report/build_final.py               # results/final_*.json + report/template_final{,_ru}.html -> report/final{,_ru}.html
 python final/gaia_summary.py               # copies Gaia's saved E0-E5, F1, F3-F5 numbers -> results/gaia_summary.json
 python report/build_summary.py             # all results on one page: report/summary{,_ru}.html, and report/paper.md (paper content)
+python report/build_figures.py             # paper figures from results/*.json -> text/Images/ (needs matplotlib)
 ```
 
 `python final/final_step2.py` without `--dry` is the single test run. It is
@@ -259,6 +260,8 @@ report/template_final{,_ru}.html, build_final.py, i18n_ru_final.py, final{,_ru}.
 report/charts.py                              # SVG chart helpers shared by build_step2.py and build_final.py
 report/template_summary{,_ru}.html, build_summary.py, i18n_ru_summary.py, summary{,_ru}.html   # one page with every result and Gaia's work
 report/template_paper.md, paper.md           # what the 8-page paper must contain, numbers filled from results
+report/build_figures.py                      # draws the figures planned in text/outline.json
+text/Images/                                 # paper figures (pdf, jpg), figures.json holds the captions
 final/final_step2.py, frozen_models.sha256    # the only code that reads test_* arrays (run once), and the frozen model hashes
 final/compare_gaia.py                         # team comparison from saved per-window errors
 final/gaia_summary.py                         # Gaia's saved numbers -> results/gaia_summary.json

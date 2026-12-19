@@ -1,0 +1,147 @@
+[
+ {
+  "figure_id": "fig_overview_stale_fill_and_responses",
+  "title": "A Stale Fill at the Forecast Origin and Three Ways to Respond",
+  "task_name": "diagram",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Schematic. Left: two copies of one smooth gray signal over 24 lookback and 6 horizon steps. Top copy has 8 scattered missing readings, bottom copy has the last 8 missing. Dark filled dots are observed, rose open dots are the forward fill, a black vertical line is the origin, a diamond is the target. Age at the origin is 0 and 8. Right: flow \"filled values, flags, ages\" to \"GRU\" to \"forecast plus or minus width\". Green (decayed fill) and teal (fill-then-forecast) arrows enter the input box, a purple arrow (intervals by age) enters the width box. Three insets show a fill that decays to the training mean, estimates that follow the other sensors, and intervals that widen with age 0, 1-2, 3+.",
+  "caption": "A stale fill and three responses (drawing, not data). (a) Both windows miss 8 of 24 target-sensor readings, but after an outage forward fill carries an 8-step-old value to the forecast origin (vertical line). (b) Decayed fill and fill-then-forecast change the filled input. Age-conditional intervals keep the forecast and set its width by the age of the last reading.",
+  "aspect_ratio": "21:9",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "\"target\" leaves the shaded horizon. The two dot rows in inset 2 have no name; label them \"other sensors\"."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "Content and layout are right. Shorten the caption for the 0.22 page limit."
+   },
+   {
+    "round": 3,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_overview_stale_fill_and_responses.jpg"
+ },
+ {
+  "figure_id": "fig_diagnosis_gap_split_outage_position_trust",
+  "title": "Why Blocks Hurt: Gap Split, Outage Position, and Trust by Age",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Three panels, dev. Seeds 940, 941, 942 are rose circle, green square, teal triangle. (a) Stacked bars scaled to a share of 1, model failure dark on top, information lost light below, failure share printed, total MSE gap under each bar. (b) Added MSE against 0, 4, 8, 16 steps from outage end to origin on one shared linear axis, GRU solid, Kalman filter dashed with open markers, GRU cost at 0 printed. (c) Trust against age bins 0, 1, 2, 3-4, 5-8, 9+, same line code.",
+  "caption": "Why blocks hurt (dev, one color and marker per data seed). (a) Block-minus-scatter MSE gap of the scatter-trained GRU, split into information lost (the gap of a 24-step Kalman filter with the true parameters) and model failure (the rest). Numbers on the bars give the failure share. Bars show shares because the gaps differ by a factor of 8; the gap itself is under each bar. (b) MSE added by one 8-step outage of sensor 0, by its distance from the origin. Only an outage that reaches the origin is costly. (c) Change of the forecast per unit change of the last sensor-0 reading. From age 0 to 9+ the filter falls to 0.02, 0.01 and 0.01, and the GRU ends at 0.34, 0.32 and 0.17.",
+  "aspect_ratio": "21:9",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "Printed costs in (b) cross the lines; move them left of the points. Too many y ticks in (b) and (c). Alpha also fades the black bar edges."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "Caption calls the bar numbers white, but they are dark. The legend of (a) touches the 1.00 tick label."
+   },
+   {
+    "round": 3,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_diagnosis_gap_split_outage_position_trust.jpg"
+ },
+ {
+  "figure_id": "fig_decayed_fill_gain_and_fill_bias",
+  "title": "Decayed Fill Helps Under Random Outages and Hurts When High Values Are Hidden",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Two panels. (a) Green bars, 70% alpha with black edge, for the percent change in stale-window MSE, three seeds in each of dev block, test block and test value mask, value at the tip, seed on the other side of the zero line. (b) Dumbbells per seed for test block and test value mask, rose open marker for forward fill, green filled marker for decayed fill, zero line with \"too low\" and \"too high\".",
+  "caption": "Decayed fill helps under random outages and hurts when high values are hidden. (a) Change in MSE on stale windows (sensor-0 age 3 or more) against the starter GRU, per data seed. (b) Mean signed error of the filled sensor-0 value on stale test windows, from forward fill (open) to decayed fill (filled). Under blocks the decay moves the error toward zero. Under the value mask forward fill is already too low, and the decay moves it further down.",
+  "aspect_ratio": "21:9",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "Grid lines run through the group names in (b). Alpha fades the black bar edges."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_decayed_fill_gain_and_fill_bias.jpg"
+ },
+ {
+  "figure_id": "fig_conformal_stale_window_coverage",
+  "title": "Coverage on Stale Windows by Interval Type",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Two small panels, test block and test value mask, one row per seed. Rose open marker for one quantile, purple filled marker for one quantile per age bin, values printed. Dashed line at 0.90, dotted line at 0.85.",
+  "caption": "Coverage of 90% intervals for the starter GRU on stale test windows (sensor-0 age 3 or more), per data seed. Open: one quantile, calibrated on scattered gaps. Filled: one quantile per age bin, calibrated with added synthetic outages. Dashed line: 0.90 target. Dotted line: registered bar of 0.85.",
+  "aspect_ratio": "4:3",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "Reference lines run through the printed values. \"bar\" and \"target\" need their numbers."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_conformal_stale_window_coverage.jpg"
+ },
+ {
+  "figure_id": "fig_response_comparison_stale_windows",
+  "title": "Decayed Fill and Fill-Then-Forecast on the Same Stale Test Windows",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Two small panels, test block and test value mask, same frame as the coverage figure. Green rows for decayed fill, teal rows for fill-then-forecast, one per seed, point and 95% interval, zero line with \"better\" and \"worse\".",
+  "caption": "Two responses on the same stale test windows, per data seed: change in MSE against the age-aware GRU with 95% moving-block bootstrap intervals (183 to 202 windows per seed under blocks, 83 to 142 under the value mask). 3 of 12 intervals exclude zero: decayed fill, block mask, seed 942; decayed fill, value mask, seed 941; fill-then-forecast, value mask, seed 941.",
+  "aspect_ratio": "4:3",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "The \"better\" and \"worse\" arrows are centered on the figure, not on zero. Name the baseline on the axis. Add a key for point and interval."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_response_comparison_stale_windows.jpg"
+ },
+ {
+  "figure_id": "fig_appendix_trust_transformer_and_real_data",
+  "title": "Trust by Age in Other Models and on Real Data",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Two rows of three panels with one shared y axis. Row (a), one panel per seed: rose PyTorch GRU, blue transformer, gray dashed Kalman filter. Row (b), one panel per Beijing station: rose GRU, gray dashed ridge reference. x is the age bin 0, 1, 2, 3-4, 5-8, 9+.",
+  "caption": "Trust in the last target reading by its age, in other models and on real data (dev). (a) Synthetic benchmark, per data seed: a small transformer and an 8-unit PyTorch GRU trained with AdamW, against the Kalman filter with the true parameters. (b) Beijing PM2.5, three target stations: scatter-trained GRU against an age-aware ridge regression. The ridge reference is a learned linear model, not a lower bound on the error.",
+  "aspect_ratio": "16:9",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "Purple already stands for the intervals in other figures; draw the transformer in blue."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_appendix_trust_transformer_and_real_data.jpg"
+ },
+ {
+  "figure_id": "fig_appendix_fill_then_forecast_error_by_age",
+  "title": "Fill-Then-Forecast Gains Sit on Old Windows",
+  "task_name": "plot",
+  "description": "White background, Arial, 10 pt text on a canvas printed at about 0.74 scale. Palette and rcParams from .claude/rules/visualization.md. All plotted numbers are read from results/*.json by report/build_figures.py. Grid of three seeds by three conditions (dev block, test block, test value mask). Rose dashed line for the age-aware GRU, teal solid line for fill-then-forecast, age bins 0, 1-2, 3-5, 6+. Every row spans 0.46 RMSE. Window counts are printed at the bottom of each panel.",
+  "caption": "Forecast RMSE by sensor-0 age at the origin, for the age-aware GRU and fill-then-forecast, per data seed. Every panel spans the same RMSE range, at a different level per seed. n is the number of windows in a bin. Under block masks the largest gain is at age 6+, except in seed 940 on test, where no bin gains.",
+  "aspect_ratio": "16:9",
+  "critic_history": [
+   {
+    "round": 1,
+    "critic_suggestions": "The caption claim \"largest gains at age 6+\" is wrong for seed 940 on test, where no bin gains. Grid lines run through the window counts."
+   },
+   {
+    "round": 2,
+    "critic_suggestions": "The lowest grid line is broken by the window counts; drop ticks at that height."
+   },
+   {
+    "round": 3,
+    "critic_suggestions": "No changes needed."
+   }
+  ],
+  "image_path": "text/Images/fig_appendix_fill_then_forecast_error_by_age.jpg"
+ }
+]
