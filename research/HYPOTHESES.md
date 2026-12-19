@@ -147,3 +147,18 @@ Registered test predictions. The first four repeat dev results on the later peri
 | L2 | Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask it stays >= 0.85. | Both parts do not hold in 2 of 3 seeds. |
 
 TC1, TC2 and L2 use the starter GRU, as C1 to C3 did. The same intervals on the decayed-fill GRU are description. Also description, not registered: RMSE of every arm under every mask, the signed error of the forward fill and of the decayed fill on hidden sensor-0 readings at the origin (a value mask hides high readings, so we expect both fills to be too low there), coverage under the value mask for every interval, and a comparison with the team's fill-then-forecast pipeline on the same test windows, from its saved per-window errors.
+
+### Final test verdicts (2026-12-19, single run of `final/final_step2.py`)
+
+All 60 frozen model files matched their hashes before and after the run. The starter GRU and the age-aware GRU at init 0, and persistence, give the same test RMSE as `starter.py --final` in all three seeds.
+
+By the registered criteria:
+
+- T7 holds in 3 of 3 seeds. Under the test block mask, decayed fill lowers the stale-window MSE by 5%, 11% and 18%. It removes 0.37, 0.20 and 0.41 of the stale excess (on dev 0.70, 0.04, 0.15), so the H7 bar of 0.5 is again not reached.
+- T7m holds in 3 of 3 seeds. Trust at age 9+ under the test block mask is 0.07, 0.05 and 0.00 (starter GRU 0.39, 0.34, 0.18).
+- TC1 holds in 2 of 3 seeds. One-quantile coverage at age 3+ under the test block mask is 0.92, 0.80, 0.80.
+- TC2 holds. Age-conditional coverage at age 3+ under the test block mask is 0.94, 0.86, 0.88. Overall coverage is inside 0.87 to 0.93 in 940 and 942. In 941 it is 0.867 (scatter) and 0.857 (block); there every interval, also the one-quantile interval under scatter, covers 0.84 to 0.87, so the later period itself has larger errors than dev.
+- L1 holds in 3 of 3 seeds. Under the value mask the decayed fill raises the stale-window MSE by 3%, 11% and 2%, so the gain ratio is negative (-0.77, -1.32, -0.09). The held value is too low under the value mask, and the decay pulls it further toward the mean.
+- L2 is falsified (holds in 1 of 3 seeds). Under the value mask, age-conditional coverage at age 3+ is 0.90, 0.82 and 0.87; it falls below 0.85 only in 941. The one-quantile interval covers 0.84, 0.75 and 0.82 there.
+
+Not registered, reported as description: the team comparison with fill-then-forecast is in `results/final_compare.json` (`final/compare_gaia.py`).
