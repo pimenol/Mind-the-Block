@@ -1,0 +1,464 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig_overview_stale_fill_and_responses",
+      "title": "A Stale Fill at the Forecast Origin and Three Ways to Respond",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width, at most 0.22 page. Left panel: the same number of missing readings as scattered gaps and as one 8-step outage; forward fill repeats the last sensor-0 reading up to the forecast origin, so the GRU receives an old value that looks current. Right panel: where each response acts. Decayed fill changes the filled input, fill-then-forecast replaces it with a guess that reads the other sensors, and age-conditional conformal intervals leave the forecast alone and change the interval width by age bin. Mark the lookback (24), the horizon (6), the origin and the age at the origin. Label it as a drawing, not data.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_diagnosis_gap_split_outage_position_trust",
+      "title": "Why Blocks Hurt: Gap Split, Outage Position, and Trust by Age",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, full width, decisive evidence for the mechanism. Three panels, dev split, one color per data seed. (a) Stacked Bar Chart: block-minus-scatter MSE gap of the scatter-trained GRU per seed, split into information lost (24-step window Kalman filter gap) and model failure (the rest); print the failure share on each bar (0.52, 0.82, 0.90). Data: mse_gap in results/e3_window_oracle.json. (b) Line Chart: MSE cost of one 8-step sensor-0 outage against its distance from the origin (0, 4, 8, 16 steps), GRU solid and Kalman filter dashed. Data: cells in results/e2_block_position.json. (c) Line Chart: trust in the last sensor-0 reading by age bin, starter GRU solid and Kalman filter dashed, per seed and not only the mean. Data: arms.gru.trust and kalman.sensitivity_s0 in results/e10_decayed_fill.json. Seed 942 has about 3 times the error scale, so panels (a) and (b) need per-seed panels or a scale that keeps seeds 940 and 941 readable.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_decayed_fill_gain_and_fill_bias",
+      "title": "Decayed Fill Helps Under Random Outages and Hurts When High Values Are Hidden",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, full width, one figure for a gain and its failure. Two panels, per seed. (a) Grouped Bar Chart: percent change in stale-window MSE of the decayed-fill GRU against the starter GRU under the dev block, test block and test value masks, with a zero line. Data: results/e10_decayed_fill.json and masks.*.arms in results/final_step2.json. (b) Dumbbell Chart: mean signed error of the sensor-0 fill on stale windows, forward fill to decayed fill, under the test block and test value masks. Data: fill_error.stale in results/final_step2.json. The reader must see that the decay moves the error toward zero under blocks and further below zero under the value mask.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_conformal_stale_window_coverage",
+      "title": "Coverage on Stale Windows by Interval Type",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, half width, next to fig_response_comparison_stale_windows. Dot Plot: coverage at sensor-0 age 3+ for the one-quantile interval with scatter calibration and for the age-conditional interval with synthetic outages in calibration, per seed, under the test block and test value masks, on the starter GRU. Reference lines at the 0.90 target and at the registered 0.85 bar. Data: conformal.gru in results/final_step2.json.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_response_comparison_stale_windows",
+      "title": "Decayed Fill and Fill-Then-Forecast on the Same Stale Test Windows",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, half width, next to fig_conformal_stale_window_coverage. Forest Plot: percent change in stale-window MSE against the age-aware starter GRU, with moving-block bootstrap 95% intervals, for decayed fill and fill-then-forecast, per seed, under the test block and test value masks. Keep every interval that crosses zero visible; most of them do. Data: per_seed.masks.*.methods.*.stale in results/final_compare.json.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_appendix_trust_transformer_and_real_data",
+      "title": "Trust by Age in Other Models and on Real Data",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Appendix. Two-panel Line Chart of trust by age bin. (a) Synthetic dev: small transformer, 8-unit PyTorch GRU with AdamW, Kalman filter, per seed. Data: arms.tf_scatter.trust and arms.tgru_scatter.trust in results/e8_transformer.json. (b) Beijing PM2.5 dev: age-aware ridge reference against the scatter-trained GRU for the three target stations. Data: reference.trust and arms.gru_scatter.trust in results/e9_beijing.json. The ridge reference is a learned model, not a lower bound; say so in the caption.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_appendix_fill_then_forecast_error_by_age",
+      "title": "Fill-Then-Forecast Gains Sit on Old Windows",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Appendix. Line Chart: forecast RMSE by sensor-0 age at the origin for the scatter-trained age-aware GRU and the fill-then-forecast pipeline, per seed, for dev block, test block and test value masks, with the window count of each bin on the axis. It shows gains at age 6+ and a small cost at age 0. Data: the by_age block of the pipeline summary JSON in results/.",
+      "aspect_ratio": "16:9"
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "Forecasters that read sensors must work when sensors fail, and real failures often come as long outages, not as single lost readings. A missing-rate number hides this difference. In this benchmark both masks remove exactly 25% of the valid readings of each sensor, yet sensor 0 is 3 or more steps old at the forecast origin in 19% to 21% of block windows and in 1% to 2% of scatter windows (dev, results/e10_decayed_fill.json). Keep the hook to two or three sentences: the course instructions say a listed project need not repeat its description or motivation.",
+      "problem_gap_hypothesis": "To verify: earlier work shows that missingness patterns change forecast quality and proposes models that take the mask or the observation age as input, but it rarely separates the information an outage removes from the model's failure to use what is left. State the gap only for what was tested: a synthetic six-sensor benchmark with three data seeds, small forecasters (an 8-unit GRU and a small transformer), 8-step outages, and, for the diagnosis only, Beijing PM2.5 at three target stations. The responses were not tested on real data. Project question: when the missing fraction is equal, why does a forecaster trained on scattered gaps fail under outages, and where does a response built on that answer stop working? Length target: 330 words, with a list of four contributions: (1) the gap split, (2) the mechanism separated from competing explanations by interventions on the same windows, (3) two changes to the filled input and one reliability diagnostic, (4) a single frozen test with scatter, block and value-dependent masks.",
+      "search_directions": [
+        "Real-world impact: studies that document sensor outages and contiguous gaps in environmental or industrial monitoring, air-quality networks first because Beijing PM2.5 is the real data used here. Look for reported gap-length distributions, not only missing rates.",
+        "Surveys: reviews of deep learning for multivariate time series with missing values, reviews of time-series imputation, and reviews of neural time-series forecasting. Prefer reviews that treat the missingness pattern (point against block) as a separate axis.",
+        "Missing-data foundations: Rubin (Inference and Missing Data) for the MCAR, MAR and MNAR terms that the value-dependent mask needs, and one standard textbook on statistical analysis with missing data.",
+        "Filtering foundations: Kalman (A New Approach to Linear Filtering and Prediction Problems) and Särkkä and Svensson (Bayesian Filtering and Smoothing), both already in refs.bib, for the reference that measures the information a mask removes.",
+        "Sub-field foundations: the paper that introduced the Gated Recurrent Unit, and one tutorial on conformal prediction. Cite them here and not in Related Work, so the two citation sets stay disjoint. Collect 10 to 20 candidates and cite the 8 to 12 that the text needs."
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Four clusters, written as four short paragraphs with run-in headings, about 340 words in total (0.5 page). Collect 30 to 50 candidates; research/LITERATURE.md already holds 40 entries, with a note on which were read in full. Cite only what the space supports: references do not count toward the 8 pages, but a list of names without a comparison does not help. For each cluster answer the three questions in the template: what we adopted, what was already known, how we differ. Say plainly that an age input alone is known (GRU-D) and that decayed fill uses GRU-D's form. Cutoff date: 2026-12-18. No searches for later papers. No published method was run as a baseline, so never write that we outperform one.",
+      "subsections": [
+        {
+          "subsection_title": "2.1 Recurrent and Continuous-Time Models with Missing Inputs",
+          "methodology_cluster": "Models that take the mask and the observation age as input or learn a decay",
+          "sota_investigation_mission": "Start from Che et al. (Recurrent Neural Networks for Multivariate Time Series with Missing Values), Cao et al. (BRITS: Bidirectional Recurrent Imputation for Time Series), Lipton et al. (Directly Modeling Missing Data in Sequences with RNNs: Improved Classification of Clinical Time Series), Rubanova et al. (Latent ODEs for Irregularly-Sampled Time Series), De Brouwer et al. (GRU-ODE-Bayes: Continuous modeling of sporadically-observed time series) and Kidger et al. (Neural Controlled Differential Equations for Irregular Time Series). Add learned-filter models: Rangapuram et al. (Deep State Space Models for Time Series Forecasting), Becker et al. (Recurrent Kalman Networks: Factorized Inference in High-Dimensional Deep Feature Spaces), Revach et al. (KalmanNet: Neural Network Aided Kalman Filtering for Partially Known Dynamics). For each, record whether the staleness rule is learned or fixed, whether the model is causal, and whether training and test patterns differ. No papers after 2026-12-18.",
+          "limitation_hypothesis": "These models learn how to treat an old value by backpropagation from the missingness seen in training. If training gaps are short, nothing forces the model to learn a discount for old values. Our results fit this: the age input changes dev block RMSE by at most 0.0003. To verify before writing it: none of these papers compares learned trust in a held value with an optimal filter.",
+          "limitation_search_queries": [
+            "GRU-D learned input decay generalization to longer gaps than seen in training",
+            "recurrent network ignores time since last observation input missing values ablation",
+            "sensitivity of RNN forecast to forward-filled stale value Kalman filter comparison",
+            "time series model robustness change of missingness pattern between training and test"
+          ],
+          "bridge_to_our_method": "We adopt the mask and age inputs of the starter and the decay form of GRU-D, but fix the decay rate from the training autocorrelation instead of learning it. What we add is the diagnosis: trust by age, measured against a Kalman filter on the same windows, and a test that includes the condition where the decay points the wrong way."
+        },
+        {
+          "subsection_title": "2.2 Impute-Then-Predict and the Missingness Mechanism",
+          "methodology_cluster": "Two-stage imputation, its theory, and shift in the missingness mechanism",
+          "sota_investigation_mission": "Cover Le Morvan et al. (What's a good imputation to predict with missing values?), Le Morvan et al. (NeuMiss networks: differentiable programming for supervised learning with missing values), Zhou et al. (Domain Adaptation under Missingness Shift), Futoma et al. (Learning to Detect Sepsis with a Multitask Gaussian Process RNN Classifier), Shukla and Marlin (Interpolation-Prediction Networks for Irregularly Sampled Time Series), Śmieja et al. (Processing of missing data by neural networks), Kim et al. (Probabilistic Imputation for Time-series Classification with Missing Data) and Shumway and Stoffer (An Approach to Time Series Smoothing and Forecasting Using the EM Algorithm). Record which assume that the gap says nothing about the value. No papers after 2026-12-18.",
+          "limitation_hypothesis": "A fill that ignores the mask is biased when the chance of a gap depends on the hidden value. Forward fill and decayed fill both ignore it. A filler that reads the other sensors at the same step can recover part of the hidden value, but it is trained to rebuild readings and not to forecast.",
+          "limitation_search_queries": [
+            "impute-then-regress missing not at random biased imputation downstream prediction",
+            "self-masking missingness time series forecasting imputation bias high values missing",
+            "two-stage imputation then forecasting versus end-to-end missing sensor data",
+            "missingness shift deployment time series forecasting"
+          ],
+          "bridge_to_our_method": "We compare two fills on the same windows: one that uses only the sensor's own past, and one that reads the other sensors, as the feature estimate of BRITS does, but causally. The value-dependent mask shows the predicted bias: the decayed fill is lower than forward fill, which is already too low."
+        },
+        {
+          "subsection_title": "2.3 Block and Point Missingness in Spatiotemporal Forecasting",
+          "methodology_cluster": "Methods evaluated under separate block and point settings",
+          "sota_investigation_mission": "Cover Cini et al. (Filling the G_ap_s: Multivariate Time Series Imputation by Graph Neural Networks), Marisca et al. (Graph-based Forecasting with Missing Data through Spatiotemporal Downsampling) and Jang et al. (Towards Robust Real-World Multivariate Time Series Forecasting: A Unified Framework for Dependency, Asynchrony, and Missingness). Search for other papers up to 2026-12-18 that report block and point results, and record whether the training mask matches the test mask.",
+          "limitation_hypothesis": "These papers treat block missingness as a harder setting and usually train on the pattern they test. They report that blocks are harder, not how much of the extra error is lost information. In our data, training on blocks or on a mixture at the same budget does not remove the loss on stale windows.",
+          "limitation_search_queries": [
+            "block missing versus point missing forecasting train on point test on block",
+            "training mask matched to test block missingness transformer forecasting",
+            "forecast error by time since last observation sensor outage",
+            "irreducible error versus model error missing sensor forecasting oracle"
+          ],
+          "bridge_to_our_method": "We hold the missing count fixed, move one 8-step outage through the window, and subtract the loss of an optimal filter. This separates lost information from model failure, which a comparison of block and point scores cannot do."
+        },
+        {
+          "subsection_title": "2.4 Conformal Prediction with Missing Values and Time Series",
+          "methodology_cluster": "Mask-conditional, group-conditional and non-exchangeable conformal prediction",
+          "sota_investigation_mission": "Cover Vovk (Conditional Validity of Inductive Conformal Predictors), Zaffran et al. (Conformal Prediction with Missing Values), Zaffran et al. (Predictive Uncertainty Quantification with Missing Covariates), Fan et al. (Mask-Conditional Conformal Prediction: Valid Uncertainty For All Missing Data Mechanisms), Barber et al. (Conformal prediction beyond exchangeability), Tibshirani et al. (Conformal Prediction Under Covariate Shift), Gibbs and Candès (Adaptive Conformal Inference Under Distribution Shift), Stankeviciute et al. (Conformal Time-series Forecasting), Xu and Xie (Conformal prediction interval for dynamic time-series), Huang and Chang (When Sensors Fail: Coverage Auditing with Incomplete Sensor Records) and Chen et al. (Post-Training Adaptive Conformal Prediction for Incomplete Time Series). Read the full text of the last one first: only its abstract has been read, and any novelty claim about age-conditional intervals depends on it. No papers after 2026-12-18.",
+          "limitation_hypothesis": "Methods that condition on the exact mask are built for exchangeable tabular data, and a 24-by-6 window has 2^144 masks. Calibration by the count of missing entries is reported to fail (Zaffran et al., Conformal Prediction with Missing Values, App. D). Audits by outage length show undercoverage but do not calibrate for it.",
+          "limitation_search_queries": [
+            "conformal prediction time series missing values calibrated by time since last observation",
+            "Mondrian conformal prediction sensor outage length groups",
+            "synthetic missingness augmentation calibration set conformal time series",
+            "conformal coverage missing not at random failure mask-conditional validity"
+          ],
+          "bridge_to_our_method": "We adopt category-wise calibration with the sensor-0 age at the origin as the category, and fill the rare old bin with synthetic outages of 4 and 16 steps. The 8-step test outage is a length the calibration never saw. We report measured coverage per seed and claim no finite-sample guarantee, because the windows overlap and the test period is later."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Abstract",
+      "subsections": [
+        {
+          "subsection_title": "Abstract",
+          "content_bullets": [
+            "Length target: 160 words, no citations. Start from the draft in report/paper.md §1 and apply the corrections below.",
+            "Question: the same 25% of readings can be missing as scattered gaps or as 8-step outages; why does a GRU trained on scattered gaps fail under outages?",
+            "Diagnosis: 52% to 90% of the block-minus-scatter MSE gap is model failure, measured against a Kalman filter that knows the generator (dev, 3 of 3 data seeds).",
+            "Mechanism: the GRU does not discount a held value by its age. Correct the draft here: it gives only the seed mean (0.21 to 0.28). Per seed, trust from age 0 to age 9+ goes 0.23 to 0.34, 0.22 to 0.32 and 0.18 to 0.17, so it rises in 2 of 3 seeds and stays level in the third. The Kalman filter falls to 0.02 or less in 3 of 3.",
+            "Responses on the single frozen test: decayed fill lowers stale-window MSE under blocks in 3 of 3 seeds (5% to 18%) and raises it under value-dependent missingness in 3 of 3 (2% to 11%). Age-conditional intervals keep stale block coverage at 0.86 to 0.94. Fill-then-forecast lowers stale-window MSE under the value mask in 2 of 3 seeds but costs up to 4.4% MSE on scattered gaps.",
+            "Last sentence: the limit. Both the decay and the intervals assume that a gap says nothing about the hidden value."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "3. Method or Analysis",
+      "subsections": [
+        {
+          "subsection_title": "3.1 Experimental Framework",
+          "content_bullets": [
+            "Length target: 380 words plus equations (0.65 page). This replaces the two placeholders in template.tex under \\label{Sub:Framework} ('DESCRIBE THE NEURAL NETWORK HERE' and 'ALSO DESCRIBE THE GRUS').",
+            "Update the opening paragraphs of Section 3 in template.tex: they announce three mechanisms and six experiments. The paper now tests six explanations, with extra checks on a transformer and on real data.",
+            "Data: synthetic six-sensor benchmark, data seeds 940, 941 and 942, chronological train/dev/test of 2,800/1,000/1,000 steps, 3.5% natural missingness kept in every condition, targets with natural missingness dropped. Task: 24 past steps of six sensors, forecast sensor 0 six steps after the last input.",
+            "Masks (starter.py, impose): scatter (training), 8-step blocks (dev and test), and value-dependent (high readings hidden, test only). Each removes exactly int(0.25 n_valid) readings per sensor. Masks remove inputs only; the scored windows and targets never change.",
+            "Inputs: 18 features per step: the normalized forward-filled value, the observed flag, and age/48 capped at 1, or zeros in the same slots. The fill is causal, and mean and scale come from training observations only.",
+            "GRU equations from starter.py with 8 hidden units: z_t = sigmoid(W_z x_t + U_z h_{t-1} + b_z), r_t = sigmoid(W_r x_t + U_r h_{t-1} + b_r), n_t = tanh(W_n x_t + U_n (r_t * h_{t-1}) + b_n), h_t = z_t * h_{t-1} + (1 - z_t) * n_t, forecast = o^T h_24 + c. Note that z_t keeps the old state. Loss: mean squared error on the normalized target.",
+            "Training: hand-written backpropagation through time, plain SGD with learning rate 0.025, gradient-norm clip 5, batch 32, 12 epochs of 1,600 windows, so 600 updates. Baselines: persistence (repeat the last sensor-0 value), the starter GRU with ages zeroed, and the age-aware GRU with the same initialization and minibatch order.",
+            "Reference, from generate_data.py and research/oracle.py: x_t = M^T (s_t + c_t) + e_t, with s_t = 0.88 s_{t-1} + w_t in five dimensions, w_t ~ N(0, 0.22^2 I), e_t ~ N(0, 0.1^2 I) and known seasonal offsets c_t of period 96 and 37. A Kalman filter with the true parameters restarts from the stationary prior on each 24-step window and skips missing readings. Call it a measuring tool. It is not a competing forecaster, and it is not a lower bound under the value mask, where the gap itself is informative.",
+            "Equation for the gap split: G = MSE_block - MSE_scatter on the same windows, and model-failure share = 1 - G_Kalman / G_GRU.",
+            "Equation for trust: add delta = 0.1 to the last real sensor-0 reading, carry the change through the fill, and divide the change of the forecast by delta. Report by age bin at the origin. A stale window has sensor-0 age of 3 or more at the origin.",
+            "Replication: the data seed is the unit. Five initializations are averaged inside a seed. Overlapping windows are not independent. A registered claim is decided by 2 of 3 seeds. Moving-block bootstrap intervals (block 48, 2,000 draws) are descriptive only."
+          ],
+          "citation_hints": [
+            "Cho et al. (Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation)",
+            "Che et al. (Recurrent Neural Networks for Multivariate Time Series with Missing Values)",
+            "Werbos (Backpropagation Through Time: What It Does and How to Do It)",
+            "Robbins and Monro (A Stochastic Approximation Method)",
+            "Pascanu et al. (On the difficulty of training recurrent neural networks)",
+            "Kalman (A New Approach to Linear Filtering and Prediction Problems)",
+            "Särkkä and Svensson (Bayesian Filtering and Smoothing)",
+            "Rubin (Inference and Missing Data)",
+            "Künsch (The Jackknife and the Bootstrap for General Stationary Observations)",
+            "Hyndman and Koehler (Another look at measures of forecast accuracy)",
+            "Hyndman and Athanasopoulos (Forecasting: Principles and Practice)",
+            "Harris et al. (Array programming with NumPy)"
+          ]
+        },
+        {
+          "subsection_title": "3.2 Problem Examination",
+          "content_bullets": [
+            "Length target: one lead sentence, then the three subsections below. All numbers in 3.2 are dev numbers; say so once here.",
+            "Use descriptive experiment names in the main text ('moving outage', 'mask swap', 'age-matched windows'). Do not use E-numbers: the two code bases behind this paper both use E0 to E5 for different experiments, and the table now in template.tex follows only one of them. Put the mapping from names to scripts in Appendix A.1."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "3.2.1 Candidate Explanations and Falsifiers",
+          "content_bullets": [
+            "Length target: 90 words plus Table 1 (0.4 page). Replace the hypothesis table in template.tex with one table: explanation, prediction, test, verdict, key number.",
+            "Keep H1 to H3 as numbered in template.tex and in research/HYPOTHESES.md: H1 stale value at the origin, H2 lost temporal context, H3 training-mask dependence. Move 'sensor importance' out of H1 into H4 (cross-sensor failure), where research/HYPOTHESES.md has it. Add H5 (the hidden state forgets the age) and H6 (targets too noisy to learn the discount).",
+            "State that the falsifiers were written before the runs and were not edited afterwards. H5 and H6 were added after H1 to H4 were answered and before their own experiments. Full text goes in Appendix A.1."
+          ],
+          "citation_hints": [
+            "Lipton et al. (Directly Modeling Missing Data in Sequences with RNNs: Improved Classification of Clinical Time Series)"
+          ]
+        },
+        {
+          "subsection_title": "3.2.2 Where the Block Gap Comes From",
+          "content_bullets": [
+            "Length target: 280 words plus fig_diagnosis_gap_split_outage_position_trust (0.32 page). Sources: report/paper.md §5, results/e2_block_position.json, results/e3_window_oracle.json.",
+            "Gap split: GRU gap 0.0164, 0.0081 and 0.0629 MSE against a window Kalman filter gap of 0.0079, 0.0015 and 0.0060. Model-failure share 0.52, 0.82 and 0.90. The information is still in the window; the model does not use it.",
+            "H1, moving outage: an 8-step sensor-0 outage that reaches the origin costs the GRU 0.049, 0.070 and 0.163 MSE and the filter 0.001, 0.003 and 0.010. H2 is rejected: the same outage ending 8 or 16 steps before the origin costs at most 0.002.",
+            "Independent check from a second code base: making only the last 4 steps scatter-like closes 97%, 96% and 102% of the block gap. On windows with matched ages the gap mostly disappears in 2 of 3 seeds (-0.0011, +0.0065, +0.0042). This is the age-matched comparison the course asks for.",
+            "H3, half right: block or mixed training at the same budget does not remove the loss on stale windows. Include the history-length result in one clause: a 2-step GRU has lower block MSE than a 24-step GRU in 2 of 3 seeds.",
+            "H4, with care: an outage on the other five sensors costs the GRU 0.013, 0.059 and 0.190 MSE against 0.010, 0.004 and 0.005 for the filter. In seed 940 the two are almost equal, so the claim that the GRU loses much more holds in 2 of 3 seeds. Do not give only the ranges, because they hide seed 940."
+          ],
+          "citation_hints": [
+            "Kalman (A New Approach to Linear Filtering and Prediction Problems)",
+            "Hoerl and Kennard (Ridge Regression: Biased Estimation for Nonorthogonal Problems)"
+          ]
+        },
+        {
+          "subsection_title": "3.2.3 Why the Model Ignores Age, and How General This Is",
+          "content_bullets": [
+            "Length target: 200 words. Details go to Appendix A.3.",
+            "Trust by age, per seed: GRU 0.23 to 0.34, 0.22 to 0.32, 0.18 to 0.17; Kalman filter 0.30 to 0.02, 0.26 to 0.01, 0.39 to 0.01. Claim: the GRU's trust does not fall the way the filter's does (3 of 3). Do not claim that it rises in every seed.",
+            "The age input does not help: it changes block RMSE by at most 0.0003.",
+            "H5, partly right: probes on the final state read 'old or not' (balanced accuracy 0.71 to 0.81) but not 'how old' (0.64 to 0.69, against 0.99 to 1.00 from the raw input). The largest Jacobian eigenvalue at the fixed point is 0.59 to 0.65. A new readout on the frozen state removes at most 1% of the stale excess.",
+            "H6, rejected: trained on clean Kalman-filter targets, the GRU keeps 0.81 to 1.07 of the stale excess. At 48 epochs the trust curve starts to bend, but 0.58 to 0.90 of the excess remains.",
+            "Generality, two sentences: a small transformer has a model-failure share of 0.70 to 0.92 and trust at age 9+ of 0.27, 0.21 and 0.12; a PyTorch GRU with AdamW has 0.26, 0.16 and 0.11. On Beijing PM2.5, stale windows carry 0.48 to 0.74 of the GRU gap, and ridge trust falls with age while GRU trust rises (3 of 3 stations), but the cost is small (1% to 11% on stale windows)."
+          ],
+          "citation_hints": [
+            "Alain and Bengio (Understanding intermediate layers using linear classifier probes)",
+            "Hewitt and Liang (Designing and Interpreting Probes with Control Tasks)",
+            "Hinton et al. (Distilling the Knowledge in a Neural Network)",
+            "Vaswani et al. (Attention Is All You Need)",
+            "Loshchilov and Hutter (Decoupled Weight Decay Regularization)",
+            "Paszke et al. (PyTorch: An Imperative Style, High-Performance Deep Learning Library)",
+            "research paper or technical report introducing 'UCI Beijing Multi-Site Air Quality dataset'",
+            "Hoerl and Kennard (Ridge Regression: Biased Estimation for Nonorthogonal Problems)"
+          ]
+        },
+        {
+          "subsection_title": "3.3 Approaches to Solving the Problem",
+          "content_bullets": [
+            "Length target: 60 words plus fig_overview_stale_fill_and_responses (0.22 page). Link each response to the diagnosis: the model does not learn the discount, so put it in the input (3.3.1), replace the stale value with a better guess (3.3.2), or leave the forecast alone and say when not to trust it (3.3.3).",
+            "All forecasts use a 600-update budget: the pipeline splits it into 300 + 300. Predictions and falsifiers for each response were registered before the runs (Appendix A.1).",
+            "Open item: the team plan lists a solution from a third member, and the session materials contain no method or results for it. If they arrive before submission, add them as 3.3.4 and in Section 4. Otherwise leave this solution out. Do not draft text or numbers for it."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "3.3.1 Decayed Fill",
+          "content_bullets": [
+            "Length target: 110 words plus one equation. Source: research/e10_decayed_fill.py.",
+            "Equation: xhat_{j,t} = mu_j + r_j(a_{j,t}) (x_j^last - mu_j), where mu_j is the training mean, a_{j,t} is the age, and r_j(k) is the autocorrelation of sensor j on training pairs where both readings are observed, for lags k up to 80. r_j(0) = 1, so a fresh value is unchanged.",
+            "Nothing is learned in the fill. The GRU trains on scatter windows with the starter budget, initializations and minibatch order.",
+            "Position it honestly: GRU-D has the same form with a learned exponential rate. Ours fixes the rate from the data, so the model cannot fail to learn it.",
+            "Define the no-network control here: decayed persistence, r_0(a + 6) times the normalized last sensor-0 value."
+          ],
+          "citation_hints": [
+            "Che et al. (Recurrent Neural Networks for Multivariate Time Series with Missing Values)",
+            "Box and Jenkins (Time Series Analysis: Forecasting and Control)"
+          ]
+        },
+        {
+          "subsection_title": "3.3.2 Fill-Then-Forecast",
+          "content_bullets": [
+            "Length target: 110 words. Source: report/paper.md §6.3.",
+            "Filler: an 8-unit GRU with six outputs that reads the 18 features of the window ending at step t and estimates all six sensors at t. It is causal and uses the other sensors' readings at t. The loss is squared error on readings hidden by artificial masks, with 16 scatter and 16 block windows per minibatch, for 300 updates.",
+            "Forecaster: the unchanged starter GRU on inputs where every missing value is the filler's estimate, trained on scatter windows for 300 updates. The observed flags and ages stay as they were, so the forecaster knows which inputs were filled.",
+            "State the cost: two models with about twice the parameters of one GRU, and a filler that is not trained for the forecast."
+          ],
+          "citation_hints": [
+            "Cao et al. (BRITS: Bidirectional Recurrent Imputation for Time Series)",
+            "Che et al. (Recurrent Neural Networks for Multivariate Time Series with Missing Values)"
+          ]
+        },
+        {
+          "subsection_title": "3.3.3 Age-Conditional Conformal Intervals",
+          "content_bullets": [
+            "Length target: 120 words plus one equation. Source: research/e11_age_conformal.py.",
+            "Equation: the interval is forecast plus or minus q_g, where g is the sensor-0 age bin at the origin (0, 1-2, 3+) and q_g is the ceil((n_g + 1)(1 - alpha))-th smallest absolute error among the n_g calibration windows in bin g, with alpha = 0.1.",
+            "Calibration pool: dev windows under scatter masks plus the same windows under synthetic outages of 4 and 16 steps. The 8-step evaluation blocks are never seen in calibration. On dev, two time halves are cross-fit. For the test, all of dev is the calibration set.",
+            "Baseline interval: one quantile with scatter calibration. Control: one quantile with the augmented pool, which separates the effect of the bins from the effect of the extra data.",
+            "Do not claim a coverage guarantee. Windows overlap and the test period is later, so coverage is an empirical result per seed."
+          ],
+          "citation_hints": [
+            "Vovk (Conditional Validity of Inductive Conformal Predictors)",
+            "Papadopoulos et al. (Inductive Confidence Machines for Regression)",
+            "Zaffran et al. (Conformal Prediction with Missing Values)",
+            "Barber et al. (Conformal prediction beyond exchangeability)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "4. Results",
+      "subsections": [
+        {
+          "subsection_title": "4.1 Protocol, Benchmark Comparison and Computational Checks",
+          "content_bullets": [
+            "Length target: 140 words plus Table 2 (0.3 page). This covers the benchmark comparisons and computational checks that the template requires in Results.",
+            "Protocol: claims, preprocessing, methods and predictions were frozen before any code read the test partition. Nothing was retrained. Each method ran once on the test period under scatter, block and value masks, so a period effect (scatter, block) can be separated from a mask effect (value).",
+            "Checks: finite-difference GRU gradients and causality (check_data.py), a test that research code never reads the test arrays, model hashes matched before and after the run, and starter numbers reproduced (largest difference 6e-08).",
+            "Table 2, test RMSE per seed under the three masks: persistence, decayed persistence, starter GRU, age-aware GRU, decayed-fill GRU, fill-then-forecast, Kalman filter (reference, separated by a rule). Data: results/final_step2.json and results/final_compare.json.",
+            "Report this plainly, because a reader will see it in Table 2: decayed persistence, with no network, has lower RMSE under the test block mask than the starter GRU and also than the decayed-fill GRU in 3 of 3 seeds (0.448, 0.602, 0.848 against 0.455, 0.603, 0.854 for the decayed-fill GRU). Under the value mask it is worse than both in 3 of 3. report/paper.md mentions only its dev scatter result."
+          ],
+          "citation_hints": [
+            "Hyndman and Athanasopoulos (Forecasting: Principles and Practice)",
+            "Hyndman and Koehler (Another look at measures of forecast accuracy)",
+            "Cho et al. (Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation)",
+            "Kalman (A New Approach to Linear Filtering and Prediction Problems)"
+          ]
+        },
+        {
+          "subsection_title": "4.2 Development Results",
+          "content_bullets": [
+            "Length target: 260 words, no figure. Source: report/paper.md §7.",
+            "Decayed fill, registered claim rejected: it removes 70%, 4% and 15% of the stale excess, and the bar was 50% in 2 of 3 seeds. Reason: the starter GRU is also above the filter on fresh windows, by 16%, 76% and 61% of the stale excess, and no fill can remove that part.",
+            "Mechanism claim holds (3 of 3): with decayed fill, trust at age 9+ is 0.06, 0.05 and 0.00, against 0.34, 0.32 and 0.17 for the starter GRU.",
+            "Intervals: one scatter quantile covers stale block windows at 0.80, 0.88 and 0.83. Age bins with synthetic outages give 0.85, 0.96 and 0.91, with overall coverage 0.88 to 0.91 and stale intervals 15% to 22% wider. Synthetic outages with one quantile give 0.79, 0.89 and 0.84, so the bins do the work.",
+            "Fill-then-forecast: on hidden readings 4 or more steps old the filler's squared error is about half that of forward fill (0.339 against 0.789, 0.389 against 0.802, 0.336 against 0.669). On 1-step gaps it is 1.4 to 1.9 times worse. Block MSE changes by -5.0%, -1.3% and -1.9%, scatter MSE by -1.3%, +3.0% and +2.4%. By the registered rule this is a trade-off, not a fix."
+          ],
+          "citation_hints": [
+            "Zaffran et al. (Conformal Prediction with Missing Values)"
+          ]
+        },
+        {
+          "subsection_title": "4.3 Final Test: Random Outages in a Later Period",
+          "content_bullets": [
+            "Length target: 240 words plus fig_decayed_fill_gain_and_fill_bias (0.3 page, shared with 4.4) and the verdict table, Table 3 (0.3 page). Source: report/paper.md §8.2.",
+            "Decayed fill lowers stale-window MSE by 5%, 11% and 18% (3 of 3) and removes 37%, 20% and 41% of the stale excess. Trust at age 9+ is 0.07, 0.05 and 0.00. State the uncertainty in the same paragraph: against the age-aware GRU the bootstrap interval excludes zero only in seed 942, and the stale windows of a seed come from 21 to 23 distinct outages.",
+            "Intervals: one scatter quantile covers stale block windows at 0.92, 0.80 and 0.80; the age-conditional interval at 0.94, 0.86 and 0.88. Overall coverage in seed 941 is low for every interval (0.83 to 0.87). This is a period effect: starter scatter RMSE is 0.520 on dev and 0.578 on test.",
+            "Fill-then-forecast, registered claim falsified: block MSE over all windows changes by +1.3%, -4.0% and +2.3%. In seed 940 the test period has almost no block gap to close (0.0014 against 0.0169 on dev).",
+            "Table 3: every registered test claim for the three responses, with falsifier in short form, per-seed values and verdict. Count the failures openly: all three registered test predictions for fill-then-forecast were falsified."
+          ],
+          "citation_hints": [
+            "Künsch (The Jackknife and the Bootstrap for General Stationary Observations)",
+            "Barber et al. (Conformal prediction beyond exchangeability)"
+          ]
+        },
+        {
+          "subsection_title": "4.4 Final Test: Value-Dependent Missingness",
+          "content_bullets": [
+            "Length target: 200 words. Refer back to fig_decayed_fill_gain_and_fill_bias, panel (b).",
+            "The decayed-fill gain changes sign: stale-window MSE rises by 3%, 11% and 2% (3 of 3).",
+            "Mechanism: the mask hides high readings, so forward fill is already too low on stale windows (-0.44, -0.81 and -1.06 sensor units). The decay pulls the value toward the training mean and makes it lower (-0.63, -0.97 and -1.20). Under blocks the same decay moves the error toward zero.",
+            "Link to theory: the right imputation must condition on the mask when missingness depends on the hidden value. A fill that ignores the mask is biased.",
+            "Intervals, registered prediction rejected: coverage was expected to break on stale windows, but the age-conditional interval gives 0.90, 0.82 and 0.87, below 0.85 in 1 of 3 seeds. One quantile gives 0.84, 0.75 and 0.82. Report this as a failed prediction of ours, not as proof that the interval is robust."
+          ],
+          "citation_hints": [
+            "Le Morvan et al. (What's a good imputation to predict with missing values?)",
+            "Rubin (Inference and Missing Data)",
+            "Zaffran et al. (Predictive Uncertainty Quantification with Missing Covariates)"
+          ]
+        },
+        {
+          "subsection_title": "4.5 Comparison of the Responses on the Same Test Windows",
+          "content_bullets": [
+            "Length target: 190 words plus fig_conformal_stale_window_coverage and fig_response_comparison_stale_windows side by side (0.32 page). Source: report/paper.md §8.3 and results/final_compare.json.",
+            "Pairing: the saved errors of the two code bases match window by window (largest relative difference of the shared baseline 4e-07).",
+            "Stale windows, block mask, change against the age-aware GRU: decayed fill -5.3%, -11.3%, -17.8%; fill-then-forecast +2.7%, -18.9%, -5.4%. Value mask: decayed fill +2.9%, +11.0%, +0.8%; fill-then-forecast -15.7%, -14.8%, +2.4%.",
+            "Print the intervals and name the ones that exclude zero: decayed fill under blocks in seed 942 (gain), decayed fill under the value mask in seed 941 (harm), fill-then-forecast under the value mask in seed 941 (gain). The other nine include zero.",
+            "Cost on scattered gaps: fill-then-forecast -0.4%, +0.6%, +4.4%; decayed fill -0.6%, -0.2%, -0.1%.",
+            "Explanation: the filler reads the other sensors at the same step, so it can see that a hidden value is high. The decayed fill uses only the sensor's own past. Add the limit: over all sensors the filler's bias under the value mask is smaller than forward fill's in only 1 of 3 seeds, so its advantage is not simply lower bias."
+          ],
+          "citation_hints": [
+            "Künsch (The Jackknife and the Bootstrap for General Stationary Observations)",
+            "Cao et al. (BRITS: Bidirectional Recurrent Imputation for Time Series)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "5. Discussion and Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "5. Discussion and Conclusion",
+          "content_bullets": [
+            "Length target: 380 words (0.55 page). No subsections. Source: report/paper.md §9 and §10.",
+            "Answer the project question first: with equal missing counts, outages hurt because they leave an old value at the origin and the forecaster uses it as if it were fresh. 52% to 90% of the gap is model failure and not lost information.",
+            "What a user can act on: check the age at the origin, not the missing rate; put the discount in the input when gaps are random; widen intervals by age bin; do not decay toward the mean when high values are the ones that go missing.",
+            "Discuss the strongest counter-evidence: on the test period, decayed persistence matches or beats both the starter GRU and the decayed-fill GRU under scatter and block masks (on dev blocks it loses to both in seed 941). On this benchmark the discount matters more than the network, and the paper makes no claim about the best forecaster.",
+            "Where the conclusions stop: gaps that depend on the value; a later period with larger errors (seed 941); error that is also present on fresh windows; three data seeds from one generator with 21 to 23 distinct outages behind the stale test windows of a seed; small models and a small budget; responses not tested on real data, where the stale-window cost was only 1% to 11%.",
+            "Closing sentence: a fill that combines the age discount with the other sensors is the natural next step, and it needs a new test set because this one has been used."
+          ],
+          "citation_hints": [
+            "Le Morvan et al. (What's a good imputation to predict with missing values?)",
+            "Che et al. (Recurrent Neural Networks for Multivariate Time Series with Missing Values)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "6. AI Use Statement",
+      "subsections": [
+        {
+          "subsection_title": "6. AI Use Statement",
+          "content_bullets": [
+            "Mandatory and ungraded, outside the 8 pages. It must name the AI tools used, the tasks and parts of the project they assisted with, and how the outputs were checked.",
+            "The authors must supply these facts. The session materials do not state them, so do not write this section from assumptions. The computational checks in 4.1 can be named as part of the answer to 'how outputs were checked' if the authors confirm it."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Appendix A. Supplementary Material",
+      "subsections": [
+        {
+          "subsection_title": "A.1 Registered Claims, Falsifiers and Experiment Names",
+          "content_bullets": [
+            "Full table of registered claims with falsifiers, dates and verdicts, copied from research/HYPOTHESES.md and the registered predictions in report/paper.md §6.3. Mark every post-hoc analysis as post-hoc.",
+            "Mapping from the descriptive experiment names in the main text to script files in both code bases, because E0 to E5 mean different experiments in each.",
+            "Record the one deviation found: the registered transformer width was 32, and the model used has width 16 with dropout 0.1 and weight decay 0.01, picked from 8 configurations by dev scatter RMSE because width 32 overfits (research/torch_models.py)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "A.2 Kalman Reference and Trust Measurement",
+          "content_bullets": [
+            "Prediction and update equations of the Kalman filter for the model in 3.1, with missing readings skipped, and the 6-step forecast: mean = (phi^6 mu + c_{t+6})^T m_0, variance = m_0^T (phi^12 P) m_0 + Q (sum over j = 0..5 of phi^{2j}) m_0^T m_0 + R, where m_0 is the sensor-0 column of M (research/oracle.py).",
+            "Explain why restarting on each 24-step window is the fair comparison, and that the full-history filter gives almost the same gap (0.0079, 0.0015, 0.0060 in both cases).",
+            "Formal definition of trust for the GRU, for decayed fill (the change at age k is scaled by r_0(k)), and for the filter."
+          ],
+          "citation_hints": [
+            "Kalman (A New Approach to Linear Filtering and Prediction Problems)",
+            "Särkkä and Svensson (Bayesian Filtering and Smoothing)",
+            "Shumway and Stoffer (An Approach to Time Series Smoothing and Forecasting Using the EM Algorithm)"
+          ]
+        },
+        {
+          "subsection_title": "A.3 Additional Diagnosis: Memory, Clean Targets, Transformer and Real Data",
+          "content_bullets": [
+            "Probe set-up (linear and k-nearest-neighbor probes, shuffled-label control), readout refit and fixed-point analysis: results/e6_representation.json.",
+            "Clean-teacher training, the noise dose-response, stale oversampling and 48-epoch controls: results/e7_distillation.json. Budget and width check with 12 or 48 epochs and 8 or 32 units: results/e4b_budget_capacity.json.",
+            "Transformer: 2 layers, 2 heads, width 16, feed-forward 32, pre-norm, GELU, learned positions, AdamW with learning rate 1e-3. Attention from the last token is close to uniform (0.036 to 0.059 per step). Data: results/e8_transformer.json.",
+            "Beijing PM2.5: log(1 + PM2.5) at six stations, hourly, three target stations, imposed masks on top of natural gaps, dev only; the real test period was never loaded. Data: results/e9_beijing.json. Place fig_appendix_trust_transformer_and_real_data here."
+          ],
+          "citation_hints": [
+            "Alain and Bengio (Understanding intermediate layers using linear classifier probes)",
+            "Hewitt and Liang (Designing and Interpreting Probes with Control Tasks)",
+            "Cover and Hart (Nearest Neighbor Pattern Classification)",
+            "Hinton et al. (Distilling the Knowledge in a Neural Network)",
+            "Vaswani et al. (Attention Is All You Need)",
+            "Srivastava et al. (Dropout: A Simple Way to Prevent Neural Networks from Overfitting)",
+            "Ba et al. (Layer Normalization)",
+            "Hendrycks and Gimpel (Gaussian Error Linear Units (GELUs))",
+            "Loshchilov and Hutter (Decoupled Weight Decay Regularization)",
+            "Paszke et al. (PyTorch: An Imperative Style, High-Performance Deep Learning Library)",
+            "research paper or technical report introducing 'UCI Beijing Multi-Site Air Quality dataset'",
+            "Hoerl and Kennard (Ridge Regression: Biased Estimation for Nonorthogonal Problems)"
+          ]
+        },
+        {
+          "subsection_title": "A.4 Full Per-Seed Results and Reproducibility",
+          "content_bullets": [
+            "Per-seed tables of stale-window and fresh-window MSE for every arm and mask, coverage and width by age bin, and exposure (stale windows, distinct outages, observed counts): results/final_step2.json, results/e11_age_conformal.json.",
+            "Fill-then-forecast details: fig_appendix_fill_then_forecast_error_by_age, and the dev-only budget check after the freeze, in which the scatter cost grows from -1.3%, +3.0%, +2.4% to -0.1%, +5.1%, +5.9% when every budget is doubled. Label it as exploration after the freeze.",
+            "Reproducibility paragraph: run commands, one result file per script, package versions, and the statement that the final test script ran once and its dry run uses dev. Source: report/paper.md §11."
+          ],
+          "citation_hints": [
+            "Harris et al. (Array programming with NumPy)",
+            "Künsch (The Jackknife and the Bootstrap for General Stationary Observations)"
+          ]
+        }
+      ]
+    }
+  ]
+}
