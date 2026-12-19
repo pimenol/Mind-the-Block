@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+from i18n_ru_step2 import tr
+
 ROOT = Path(__file__).resolve().parent.parent
 SEEDS = [940, 941, 942]
 
@@ -67,10 +69,10 @@ def tfmt(t):
   return f'{t:g}'
 
 
-def line_chart(cid, title, xlabels, series, ylab, ymin=None, ymax=None, w=640, h=320, zero=False, ref=None):
+def line_chart(cid, title, xlabels, series, ylab, ymin=None, ymax=None, w=700, h=320, zero=False, ref=None, direct=True):
   """series: list of (key, label, values). Values may contain None.
   ref: dashed line (value, label, in_margin); the label goes in the right margin or in the legend."""
-  pl, pr, pt, pb = 52, 200, 16, 40
+  pl, pr, pt, pb = 52, (250 if direct else 16), 16, 40
   allv = [v for _, _, vs in series for v in vs if v is not None] + ([ref[0]] if ref else [])
   lo = min(allv + ([0] if zero else [])) if ymin is None else ymin
   hi = max(allv) if ymax is None else ymax
@@ -103,6 +105,8 @@ def line_chart(cid, title, xlabels, series, ylab, ymin=None, ymax=None, w=640, h
     for x, y, v, xl in pts:
       out.append(f'<circle class="pt" cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{COL[key]}" '
                  f'data-tip="{label} | {xl}: {v:.3f}"/>')
+    if not direct:
+      continue
     ly = pts[-1][1]
     for prev in label_y:
       if abs(ly - prev) < 13:
@@ -281,7 +285,7 @@ dec_c2 = [stale_cov(s, 'age_aug', 'decay') for s in SEEDS]
 bin_chart = line_chart('bins', 'Coverage by sensor-0 age at the origin, block mask, starter GRU (mean of 3 seeds)', GROUPS,
     [(a, NAME[a], list(np.mean([[g['mean'] for g in cv(s, a)['coverage_by_group']] for s in SEEDS], 0))) for a in CONF_ARMS],
     ('sensor-0 age at the forecast origin (steps)', 'share of targets inside the interval'), ymin=.75, ymax=1.0,
-    ref=(TARGET, f'target coverage {TARGET:.2f}', False))
+    ref=(TARGET, f'target coverage {TARGET:.2f}', False), direct=False, w=640)
 cover_chart = dot_groups('cover', 'C1 to C3: coverage on stale windows (age 3+), block mask, starter GRU',
     [(f'seed {s}', {a: cv(s, a)['coverage_by_group'][STALE_G] for a in CONF_ARMS}) for s in SEEDS],
     CONF_ARMS, 'share of targets inside the 90% interval', .7, 1.0, [(CRIT, 'limit'), (TARGET, 'target')])
@@ -368,12 +372,21 @@ subs = {
     'E10_OUT': f"{min(E10[s]['exposure']['block']['distinct_outages'] for s in SEEDS)} to {max(E10[s]['exposure']['block']['distinct_outages'] for s in SEEDS)}",
 }
 
-html = (ROOT / 'report' / 'template_step2.html').read_text()
-for k, v in subs.items():
-  assert '{{' + k + '}}' in html, k
-  html = html.replace('{{' + k + '}}', v)
-assert '{{' not in html, html[html.index('{{'):html.index('{{') + 40]
-(ROOT / 'report' / 'step2.html').write_text(html)
-print('wrote report/step2.html', len(html), 'bytes')
+
+
+def render(template, values, out):
+  html = (ROOT / 'report' / template).read_text()
+  for k, v in values.items():
+    assert '{{' + k + '}}' in html, k
+    html = html.replace('{{' + k + '}}', v)
+  assert '{{' not in html, html[html.index('{{'):html.index('{{') + 40]
+  (ROOT / 'report' / out).write_text(html)
+  print('wrote report/' + out, len(html), 'bytes')
+
+
+render('template_step2.html', subs, 'step2.html')
+ru = {k: tr(v) for k, v in subs.items()}
+ru['INF_SEEDS'] = ' и '.join(map(str, inf_seeds))
+render('template_step2_ru.html', ru, 'step2_ru.html')
 for k in ['REMOVED', 'T9_DEC', 'C1', 'C2', 'C3', 'W_ALL', 'W_STALE', 'EX_MS', 'EX_AA']:
   print(k, subs[k])

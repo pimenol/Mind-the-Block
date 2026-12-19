@@ -121,7 +121,7 @@ section > details { min-width: 0; }
   <p class="eyebrow">Project 04 · Step 2 · synthetic six-sensor data · dev data only · final test not run</p>
   <h1>Step 2: a fix in the input, and intervals that flag old values</h1>
   <p class="lede">Step 1 found that the GRU trusts an old sensor-0 value as much as a fresh one. Step 2 tries two responses. The first puts the age discount into the input. The second does not change the model. It widens the error bars when the value is old.</p>
-  <nav class="toc"><a href="#question">1. Question</a><a href="#methods">2. Methods and claims</a><a href="#fill">3. Decayed fill</a><a href="#intervals">4. Intervals</a><a href="#limits">5. Limits for the final run</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a></nav>
+  <nav class="toc"><a href="#question">1. Question</a><a href="#methods">2. Methods and claims</a><a href="#fill">3. Decayed fill</a><a href="#intervals">4. Intervals</a><a href="#limits">5. Limits for the final run</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a><a href="step2_ru.html">Русская версия</a></nav>
 </header>
 
 <div class="tiles">
@@ -183,7 +183,7 @@ section > details { min-width: 0; }
   </div>
   <div class="result">
     <h3>H7m: the trust now falls with age <span class="chip ok">Holds</span></h3>
-    <p class="prose">With decayed fill, trust at age 9+ is {{T9_DEC}}: below 0.15 in {{H7M_HITS}} of 3 seeds. The starter GRU: {{T9_GRU}}. So the GRU now discounts an old value, although it never trained on blocks. But in seeds 941 and 942 the stale error stays. A lower trust did not remove the error in 2 of 3 seeds.</p>
+    <p class="prose">With decayed fill, trust at age 9+ is {{T9_DEC}}. That is below 0.15 in {{H7M_HITS}} of 3 seeds. The starter GRU: {{T9_GRU}}. So the GRU now discounts an old value, although it never trained on blocks. But in seeds 941 and 942 the stale error stays. A lower trust did not remove the error in 2 of 3 seeds.</p>
     {{TRUST_CHART}}
     <p class="note">The GRU with the age input has the same curve as the starter GRU (within 0.01 in every bin, per-seed table). Part of the fall comes from the formula itself: one unit on the last reading moves the input k steps later by r(k). The network then applies its own weight to the fill.</p>
   </div>
@@ -216,7 +216,7 @@ section > details { min-width: 0; }
   </div>
   <div class="result">
     <h3>C2: one quantile per age bin holds coverage on blocks it never saw <span class="chip ok">Holds</span></h3>
-    <p class="prose">With one quantile per age bin and the outage windows in the pool, stale coverage is {{C2}}: 0.85 or more in {{C2_HOLDS}} of 3 seeds. Overall coverage is {{C2_ALL}} on both masks. Calibration never saw 8-step blocks. The age bin, not the outage pattern, carries the calibration. Seed 940 is close to the limit.</p>
+    <p class="prose">With one quantile per age bin and the outage windows in the pool, stale coverage is {{C2}}. That is 0.85 or more in {{C2_HOLDS}} of 3 seeds. Overall coverage is {{C2_ALL}} on both masks. Calibration never saw 8-step blocks. The age bin, not the outage pattern, carries the calibration. Seed 940 is close to the limit.</p>
     {{BIN_CHART}}
     <p class="prose"><b>Both parts are needed.</b> Without the outage windows, the stale bin has only {{NCAL_SC}} calibration windows per half of dev. For seeds {{INF_SEEDS}}, some halves have too few windows for a 90% quantile, and the interval is infinite. With the outage windows the bin has {{NCAL_AUG}} windows.</p>
     <p class="prose"><b>Cost.</b> The age-conditional intervals are {{W_ALL}} wider overall than one scatter quantile under the block mask. On stale windows they are {{W_STALE}} wider. On fresh windows the change is {{W_FRESH}}.</p>
@@ -290,7 +290,7 @@ section > details { min-width: 0; }
 $P research/e10_decayed_fill.py     # trains the decayed-fill GRUs, writes results/e10_decayed_fill.json
 $P research/e11_age_conformal.py    # no training, writes results/e11_age_conformal.json
 $P research/test_research.py && $P report/build_step2.py</pre>
-    <p class="note">CPU only. Both scripts take under a minute on 10 cores.</p></details>
+    <p class="note">CPU only. Both scripts take under a minute on 10 cores. The build script writes both pages: <code>report/step2.html</code> (English) and <code>report/step2_ru.html</code> (Russian).</p></details>
 </section>
 </main>
 <div id="tip" hidden></div>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Stale-Fill Trust: шаг 2</title>
+<meta name="claude:search" content="Страница исследовательского отчёта: почему небольшая прогнозная сеть ошибается, когда показания сенсоров пропадают длинными блоками, и два ответа, проверенные на синтетических данных: затухающее заполнение входа и конформные интервалы с учётом возраста данных. Утверждения с вердиктами, графики доверия и покрытия по возрасту данных, таблицы по сидам. Похоже на отчёт о результатах эксперимента.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (about 70ch) with wide figures and tables that scroll inside their own box. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --fg: #15181d; --fg2: #4a5160; --muted: #6b7280; --rule: #dde1e8; --grid: #e7eaf0;
+  --accent: #1f5fae; --chip-ok: #e3f1e6; --chip-ok-fg: #1d5b2b; --chip-no: #f8e4e2; --chip-no-fg: #8a2620;
+  --chip-mid: #fbf0d9; --chip-mid-fg: #7a5200;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+main { max-width: 980px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+main > * { min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 650; }
+h2 { font-size: 1.6rem; font-weight: 650; padding-top: 18px; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; font-weight: 650; }
+p { margin: 0; } section { display: grid; gap: 14px; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--fg2); max-width: 66ch; }
+.claim { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.claim strong { color: var(--accent); }
+code, .num { font-family: var(--mono); font-size: .9em; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.tablewrap, .svgwrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--fg2); background: var(--panel); position: sticky; top: 0; }
+td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+td.wrap, th.wrap { white-space: normal; text-align: left; min-width: 16ch; }
+td .d { display: block; color: var(--muted); font-size: .78rem; }
+.verdicts td { vertical-align: top; }
+.chip { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
+.chip.ok { background: var(--chip-ok); color: var(--chip-ok-fg); }
+.chip.no { background: var(--chip-no); color: var(--chip-no-fg); }
+.chip.mid { background: var(--chip-mid); color: var(--chip-mid-fg); }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+figure.chart { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-weight: 600; font-size: .92rem; }
+svg { width: 100%; height: auto; display: block; min-width: 380px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .tick { fill: var(--muted); font: 11px var(--mono); }
+svg .axis { fill: var(--fg2); font: 11.5px var(--body); }
+svg .dlabel { fill: var(--fg2); font: 11.5px var(--body); }
+svg .pt { stroke: var(--panel); stroke-width: 2; cursor: default; }
+svg circle.pt:hover, svg rect.pt:hover { stroke: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--fg2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.note { font-size: .88rem; color: var(--muted); max-width: 78ch; }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; }
+.steps li { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+.steps li b { font-family: var(--display); font-size: 1.05rem; }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font: .84rem/1.5 var(--mono); margin: 0; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; border-radius: 4px; z-index: 20; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg .glabel { fill: var(--fg2); font: 12px var(--body); }
+svg .cell-obs { fill: var(--grid); }
+svg .cell-miss { fill: var(--s2); }
+svg .origin { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .outage { fill: var(--s2); opacity: .10; }
+svg .truth { fill: none; stroke: var(--muted); stroke-width: 2; }
+svg .filled { fill: none; stroke: var(--s2); stroke-width: 3; }
+svg .obs { fill: var(--s1); stroke: var(--panel); stroke-width: 1.5; }
+svg .target { fill: none; stroke: var(--fg); stroke-width: 2; }
+.legend i.k-obs { background: var(--s1); } .legend i.k-miss { background: var(--s2); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: .88rem; }
+.toc a { text-decoration: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 4px 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .big { font: 650 1.9rem/1.1 var(--display); color: var(--accent); }
+.tile .lab { font-size: .88rem; color: var(--fg2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 1.05rem; }
+.card .id { font: 600 .78rem/1 var(--mono); color: var(--muted); }
+.card p { font-size: .93rem; }
+.card .test { color: var(--fg2); font-size: .88rem; }
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .93rem; max-width: 78ch; margin: 0; }
+.terms dt { font-weight: 600; } .terms dd { margin: 0; color: var(--fg2); }
+.result { display: grid; gap: 12px; }
+.result h3 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+details { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; }
+details > summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: 10px; }
+details .tablewrap { margin-bottom: 10px; }
+.wtable td, .wtable th { white-space: normal; text-align: left; vertical-align: top; }
+svg .ref { stroke: var(--fg2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+th .d { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+section > details { min-width: 0; }
+.formula { font: 500 1rem/1.4 var(--mono); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; }
+</style>
+
+<main>
+<header style="display:grid;gap:14px">
+  <p class="eyebrow">Проект 04 · шаг 2 · синтетические данные, 6 сенсоров · только dev-данные · финальный тест не запускался</p>
+  <h1>Шаг 2: исправление во входе и интервалы, которые помечают старые значения</h1>
+  <p class="lede">Шаг 1 показал: GRU доверяет старому значению сенсора 0 так же, как свежему. Шаг 2 пробует два ответа. Первый переносит поправку на возраст во вход модели. Второй не меняет модель: он расширяет интервал ошибки, когда значение старое.</p>
+  <nav class="toc"><a href="#question">1. Вопрос</a><a href="#methods">2. Методы и гипотезы</a><a href="#fill">3. Затухающее заполнение</a><a href="#intervals">4. Интервалы</a><a href="#limits">5. Пределы для финала</a><a href="#conclusion">6. Вывод</a><a href="#details">Таблицы по сидам</a><a href="step2.html">English version</a></nav>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="big">1 из 3</span><span class="lab">сидов, где затухающее заполнение убирает хотя бы половину ошибки на старых окнах. Гипотезе нужно было 2 из 3, поэтому она отвергнута.</span></div>
+  <div class="tile"><span class="big">0.21 → 0.04</span><span class="lab">доверие к последнему значению сенсора 0 от возраста 0 до 9+ с затухающим заполнением (фильтр Калмана 0.32 → 0.01, исходная GRU 0.21 → 0.28)</span></div>
+  <div class="tile"><span class="big">0.80–0.88 → 0.85–0.96</span><span class="lab">покрытие 90% интервалов на старых окнах (3 сида): один квантиль, затем отдельный квантиль на каждый интервал возраста сенсора 0</span></div>
+</div>
+
+<section id="question">
+  <h2>1. Вопрос</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Полное описание шага 1 — в <a href="report_ru.html">report_ru.html</a>. Коротко: если сенсор 0 перестаёт присылать показания, во входе повторяется его последнее значение. Маска block делает сенсор 0 старым (3 шага и больше) в точке прогноза примерно в 1 из 5 окон. На этих окнах ошибка GRU намного выше лучшего возможного прогноза — фильтра Калмана. Обучение на block, больше эпох, чистый учитель и трансформер это не исправили.</p>
+    <p>Шаг 2 не пытается научить сеть поправке на возраст. Он задаёт два более узких вопроса:</p>
+    <ol>
+      <li><b>E10.</b> Если поправка уже во входе, уходит ли ошибка на старых окнах?</li>
+      <li><b>E11.</b> Если нет, можно ли хотя бы помечать ненадёжные прогнозы, с гарантией покрытия и без переобучения?</li>
+    </ol>
+    <p class="note">Все результаты получены на dev-данных. Тестовая часть не загружалась. Гипотезы и условия их опровержения записаны в <code>research/HYPOTHESES.md</code> (раздел Step 2) до запуска E10 и E11, но после двух небольших пилотов на тех же dev-данных. Поэтому они не слепые.</p>
+  </div>
+</section>
+
+<section id="methods">
+  <h2>2. Методы и гипотезы</h2>
+  <div class="cards">
+    <div class="card"><span class="id">E10 · исправление</span><h3>Затухающее заполнение</h3>
+      <p class="formula">fill = mean + r(age) · (last − mean)</p>
+      <p>r — автокорреляция того же сенсора на обучающих показаниях. При возрасте 0 r = 1, поэтому свежее значение не меняется. При большом возрасте r близко к 0, и заполнение уходит к обучающему среднему. Обучаемых параметров нет. Используются только прошлые показания.</p>
+      <p class="test">GRU обучается только на окнах scatter, с исходным бюджетом (12 эпох × 1600 окон), 5 инициализациями и тем же порядком мини-батчей. Автокорреляция сенсора 0 на лагах 1, 3, 8, 14: 940: 0.84 / 0.65 / 0.32 / 0.07, 941: 0.90 / 0.76 / 0.45 / 0.18, 942: 0.90 / 0.73 / 0.31 / -0.04.</p></div>
+    <div class="card"><span class="id">E11 · диагностика</span><h3>Интервалы с учётом возраста</h3>
+      <p>Замороженный прогноз оборачивается в split conformal интервал: ± 90-й перцентиль его абсолютной ошибки на калибровочных окнах. Отдельный перцентиль берётся для каждого интервала возраста сенсора 0 в точке прогноза (0, 1-2, 3+).</p>
+      <p class="test">При маске scatter старых окон мало. Поэтому калибровочные окна оцениваются ещё и с синтетическими пропусками длиной 4 и 16 шагов. Проверка идёт на блоках по 8 шагов: такой картины пропусков в калибровке не было. Калибровка и проверка используют разные половины dev, потом половины меняются местами (общих показаний и таргетов нет).</p></div>
+  </div>
+  <dl class="terms">
+    <dt>Лишняя ошибка</dt><dd>На окнах block, где сенсору 0 в точке прогноза 3 шага и больше: MSE модели минус MSE фильтра Калмана на тех же окнах. Фильтр видит только 24 шага окна. Это измерительный инструмент, а не метод.</dd>
+    <dt>Доверие</dt><dd>Насколько сдвигается прогноз, если последнее настоящее показание сенсора 0 сдвинуть на единицу. Для затухающего заполнения сдвиг проходит через заполнение, поэтому кривую можно сравнивать с фильтром Калмана.</dd>
+    <dt>Покрытие</dt><dd>Доля таргетов внутри интервала. Цель — 0.90. Зарегистрированный порог для «подтверждена» — 0.85.</dd>
+    <dt>Схема 2 × 2</dt><dd>Один квантиль или по квантилю на интервал возраста, в сочетании с калибровкой на scatter или на scatter плюс синтетические пропуски.</dd>
+  </dl>
+  <div class="tablewrap"><table class="wtable verdicts">
+    <thead><tr><th>ID</th><th>Гипотеза</th><th class="wrap">Опровергается, если (зарегистрировано)</th><th>Вердикт</th></tr></thead>
+    <tbody>
+      <tr><td>H7</td><td class="wrap">Затухающее заполнение всех сенсоров убирает большую часть лишней ошибки исходной GRU на старых окнах.</td><td class="wrap">Убирает меньше 50% в 2 из 3 сидов.</td><td><span class="chip no">Отвергнута</span></td></tr>
+      <tr><td>H7m</td><td class="wrap">С затухающим заполнением доверие падает с возрастом, без обучения на block.</td><td class="wrap">Доверие при возрасте 9+ равно 0.15 или больше в 2 из 3 сидов.</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>C1</td><td class="wrap">Один квантиль с калибровкой scatter недопокрывает старые окна block.</td><td class="wrap">Покрытие старых окон 0.85 или больше в 2 из 3 сидов.</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>C2</td><td class="wrap">Квантили по интервалам возраста с синтетическими пропусками держат покрытие на невиданных блоках по 8 шагов.</td><td class="wrap">Покрытие старых окон ниже 0.85 или общее покрытие вне 0.87–0.93 в 2 из 3 сидов.</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>C3</td><td class="wrap">Синтетические пропуски сами по себе, с одним квантилем, не исправляют покрытие старых окон.</td><td class="wrap">Покрытие старых окон 0.85 или больше в 2 из 3 сидов.</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>L1, L2</td><td class="wrap">При маске value оба ответа теряют большую часть эффекта (раздел 5).</td><td class="wrap">См. раздел 5.</td><td><span class="chip mid">Не проверена</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fill">
+  <h2>3. Затухающее заполнение (E10)</h2>
+  <div class="result">
+    <h3>H7: исправление убирает большую часть ошибки на старых окнах только в одном сиде <span class="chip no">Отвергнута</span></h3>
+    <p class="prose">Затухающее заполнение убирает такую долю лишней ошибки исходной GRU на старых окнах: 940: 70%, 941: 4%, 942: 15%. Для опровержения было нужно меньше 50% в 2 из 3 сидов. Порог проходит только 1 из 3 сидов, поэтому H7 отвергнута. Затухание только сенсора 0 убирает 940: 63%, 941: 11%, 942: 7%. В сиде 941 оно не хуже затухания всех сенсоров, значит, старые значения других сенсоров не объясняют сбой в этом сиде. Вход с возрастом, как и в шаге 1, меняет RMSE на block не больше чем на 0.0004.</p>
+    <figure class="chart" id="excess"><figcaption>H7: лишняя ошибка на старых окнах (возраст 3+) сверх фильтра Калмана, маска block (MSE)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 346" role="img" aria-label="H7: лишняя ошибка на старых окнах (возраст 3+) сверх фильтра Калмана, маска block (MSE)"><line class="grid" x1="150.0" x2="150.0" y1="8" y2="308"/><text class="tick" x="150.0" y="324" text-anchor="middle">0</text><line class="grid" x1="290.0" x2="290.0" y1="8" y2="308"/><text class="tick" x="290.0" y="324" text-anchor="middle">0.2</text><line class="grid" x1="430.0" x2="430.0" y1="8" y2="308"/><text class="tick" x="430.0" y="324" text-anchor="middle">0.4</text><line class="grid" x1="570.0" x2="570.0" y1="8" y2="308"/><text class="tick" x="570.0" y="324" text-anchor="middle">0.6</text><text class="glabel" x="140" y="62.0" text-anchor="end">сид 940</text><rect class="pt" x="150.0" y="14.0" width="52.3" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 940 | GRU, исходная (forward fill): 0.0747"/><text class="dlabel" x="208.3" y="26.0">0.075</text><rect class="pt" x="150.0" y="36.0" width="52.9" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="сид 940 | GRU со входом возраста: 0.0755"/><text class="dlabel" x="208.9" y="48.0">0.076</text><rect class="pt" x="150.0" y="58.0" width="19.4" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="сид 940 | GRU, затухающее заполнение только сенсора 0: 0.0277"/><text class="dlabel" x="175.4" y="70.0">0.028</text><rect class="pt" x="150.0" y="80.0" width="15.4" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 940 | GRU, затухающее заполнение всех сенсоров: 0.0221"/><text class="dlabel" x="171.4" y="92.0">0.022</text><text class="glabel" x="140" y="162.0" text-anchor="end">сид 941</text><rect class="pt" x="150.0" y="114.0" width="68.8" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 941 | GRU, исходная (forward fill): 0.0982"/><text class="dlabel" x="224.8" y="126.0">0.098</text><rect class="pt" x="150.0" y="136.0" width="68.1" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="сид 941 | GRU со входом возраста: 0.0973"/><text class="dlabel" x="224.1" y="148.0">0.097</text><rect class="pt" x="150.0" y="158.0" width="61.1" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="сид 941 | GRU, затухающее заполнение только сенсора 0: 0.0873"/><text class="dlabel" x="217.1" y="170.0">0.087</text><rect class="pt" x="150.0" y="180.0" width="65.9" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 941 | GRU, затухающее заполнение всех сенсоров: 0.0942"/><text class="dlabel" x="221.9" y="192.0">0.094</text><text class="glabel" x="140" y="262.0" text-anchor="end">сид 942</text><rect class="pt" x="150.0" y="214.0" width="332.2" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 942 | GRU, исходная (forward fill): 0.4745"/><text class="dlabel" x="488.2" y="226.0">0.475</text><rect class="pt" x="150.0" y="236.0" width="334.1" height="16" rx="3" fill="var(--muted)" fill-opacity="1" data-tip="сид 942 | GRU со входом возраста: 0.4772"/><text class="dlabel" x="490.1" y="248.0">0.477</text><rect class="pt" x="150.0" y="258.0" width="308.7" height="16" rx="3" fill="var(--s4)" fill-opacity="1" data-tip="сид 942 | GRU, затухающее заполнение только сенсора 0: 0.4410"/><text class="dlabel" x="464.7" y="270.0">0.441</text><rect class="pt" x="150.0" y="280.0" width="281.6" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 942 | GRU, затухающее заполнение всех сенсоров: 0.4022"/><text class="dlabel" x="437.6" y="292.0">0.402</text><text class="axis" x="360.0" y="342" text-anchor="middle">MSE сверх фильтра Калмана на тех же окнах (среднее по 5 инициализациям)</text></svg></div><div class="legend"><span><i style="background:var(--s1);opacity:1"></i>GRU, исходная (forward fill)</span><span><i style="background:var(--muted);opacity:1"></i>GRU со входом возраста</span><span><i style="background:var(--s4);opacity:1"></i>GRU, затухающее заполнение только сенсора 0</span><span><i style="background:var(--s3);opacity:1"></i>GRU, затухающее заполнение всех сенсоров</span></div></figure>
+    <p class="prose">Разрыв RMSE block минус scatter меняется с 940: +0.0176, 941: +0.0078, 942: +0.0353 (исходная GRU) на 940: +0.0082, 941: +0.0055, 942: +0.0205 (затухающее заполнение). На свежих окнах лишняя ошибка меняется на 940: +0.0006, 941: -0.0022, 942: -0.0212, так что там, где значения свежие, исправление почти ничего не стоит.</p>
+  </div>
+  <div class="result">
+    <h3>H7m: доверие теперь падает с возрастом <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">С затухающим заполнением доверие при возрасте 9+ равно 940: 0.06, 941: 0.05, 942: -0.00. Это ниже 0.15 в 3 из 3 сидов. У исходной GRU: 940: 0.34, 941: 0.32, 942: 0.17. Значит, GRU теперь уменьшает вес старого значения, хотя на block она не обучалась. Но в сидах 941 и 942 ошибка на старых окнах остаётся. Меньшее доверие не убрало ошибку в 2 из 3 сидов.</p>
+    <figure class="chart" id="trust"><figcaption>H7m: доверие к последнему настоящему показанию сенсора 0 по его возрасту (среднее по 3 сидам)</figcaption><div class="svgwrap"><svg viewBox="0 0 700 320" role="img" aria-label="H7m: доверие к последнему настоящему показанию сенсора 0 по его возрасту (среднее по 3 сидам)"><line class="grid" x1="52" x2="450" y1="280.0" y2="280.0"/><text class="tick" x="46" y="284.0" text-anchor="end">0</text><line class="grid" x1="52" x2="450" y1="214.0" y2="214.0"/><text class="tick" x="46" y="218.0" text-anchor="end">0.1</text><line class="grid" x1="52" x2="450" y1="148.0" y2="148.0"/><text class="tick" x="46" y="152.0" text-anchor="end">0.2</text><line class="grid" x1="52" x2="450" y1="82.0" y2="82.0"/><text class="tick" x="46" y="86.0" text-anchor="end">0.3</text><line class="grid" x1="52" x2="450" y1="16.0" y2="16.0"/><text class="tick" x="46" y="20.0" text-anchor="end">0.4</text><line class="ref" x1="52" x2="450" y1="181.0" y2="181.0"/><text class="tick" x="458" y="185.0">порог H7m (0.15)</text><text class="tick" x="52.0" y="298" text-anchor="middle">0</text><text class="tick" x="131.6" y="298" text-anchor="middle">1</text><text class="tick" x="211.2" y="298" text-anchor="middle">2</text><text class="tick" x="290.8" y="298" text-anchor="middle">3-4</text><text class="tick" x="370.4" y="298" text-anchor="middle">5-8</text><text class="tick" x="450.0" y="298" text-anchor="middle">9+</text><text class="axis" x="251.0" y="316" text-anchor="middle">возраст значения сенсора 0 в точке прогноза (шаги)</text><text class="axis" x="12" y="148.0" text-anchor="middle" transform="rotate(-90 12 148.0)">доверие (изменение прогноза на единицу)</text><path d="M52.0,141.8 L131.6,102.5 L211.2,94.2 L290.8,90.8 L370.4,89.6 L450.0,96.2" fill="none" stroke="var(--s1)" stroke-width="2"/><circle class="pt" cx="52.0" cy="141.8" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 0: 0.209"/><circle class="pt" cx="131.6" cy="102.5" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 1: 0.269"/><circle class="pt" cx="211.2" cy="94.2" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 2: 0.281"/><circle class="pt" cx="290.8" cy="90.8" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 3-4: 0.287"/><circle class="pt" cx="370.4" cy="89.6" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 5-8: 0.288"/><circle class="pt" cx="450.0" cy="96.2" r="4.5" fill="var(--s1)" data-tip="GRU, исходная | 9+: 0.279"/><text class="dlabel" x="458.0" y="100.2">GRU, исходная</text><path d="M52.0,135.5 L131.6,107.9 L211.2,114.2 L290.8,133.3 L370.4,176.2 L450.0,255.1" fill="none" stroke="var(--s4)" stroke-width="2"/><circle class="pt" cx="52.0" cy="135.5" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 0: 0.219"/><circle class="pt" cx="131.6" cy="107.9" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 1: 0.261"/><circle class="pt" cx="211.2" cy="114.2" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 2: 0.251"/><circle class="pt" cx="290.8" cy="133.3" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 3-4: 0.222"/><circle class="pt" cx="370.4" cy="176.2" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 5-8: 0.157"/><circle class="pt" cx="450.0" cy="255.1" r="4.5" fill="var(--s4)" data-tip="Затухающее заполнение, сенсор 0 | 9+: 0.038"/><text class="dlabel" x="458.0" y="259.1">Затухающее заполнение, сенсор 0</text><path d="M52.0,139.5 L131.6,113.1 L211.2,119.9 L290.8,138.7 L370.4,180.0 L450.0,256.0" fill="none" stroke="var(--s3)" stroke-width="2"/><circle class="pt" cx="52.0" cy="139.5" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 0: 0.213"/><circle class="pt" cx="131.6" cy="113.1" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 1: 0.253"/><circle class="pt" cx="211.2" cy="119.9" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 2: 0.243"/><circle class="pt" cx="290.8" cy="138.7" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 3-4: 0.214"/><circle class="pt" cx="370.4" cy="180.0" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 5-8: 0.152"/><circle class="pt" cx="450.0" cy="256.0" r="4.5" fill="var(--s3)" data-tip="Затухающее заполнение, все сенсоры | 9+: 0.036"/><text class="dlabel" x="458.0" y="272.1">Затухающее заполнение, все сенсоры</text><path d="M52.0,69.3 L131.6,169.0 L211.2,210.0 L290.8,223.9 L370.4,243.4 L450.0,273.3" fill="none" stroke="var(--s2)" stroke-width="2"/><circle class="pt" cx="52.0" cy="69.3" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 0: 0.319"/><circle class="pt" cx="131.6" cy="169.0" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 1: 0.168"/><circle class="pt" cx="211.2" cy="210.0" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 2: 0.106"/><circle class="pt" cx="290.8" cy="223.9" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 3-4: 0.085"/><circle class="pt" cx="370.4" cy="243.4" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 5-8: 0.055"/><circle class="pt" cx="450.0" cy="273.3" r="4.5" fill="var(--s2)" data-tip="Фильтр Калмана (лучший возможный) | 9+: 0.010"/><text class="dlabel" x="458.0" y="285.1">Фильтр Калмана (лучший возможный)</text></svg></div><div class="legend"><span><i style="background:var(--s2)"></i>Фильтр Калмана (лучший возможный)</span><span><i style="background:var(--s1)"></i>GRU, исходная</span><span><i style="background:var(--s4)"></i>Затухающее заполнение, сенсор 0</span><span><i style="background:var(--s3)"></i>Затухающее заполнение, все сенсоры</span></div></figure>
+    <p class="note">У GRU со входом возраста та же кривая, что у исходной GRU (разница меньше 0.01 в каждом интервале, см. таблицу по сидам). Часть падения даёт сама формула: единица на последнем показании сдвигает вход через k шагов на r(k). Дальше сеть применяет к заполнению свой вес.</p>
+  </div>
+  <div class="result">
+    <h3>Почему ошибка на старых окнах остаётся в сидах 941 и 942 <span class="chip mid">Post-hoc</span></h3>
+    <p class="prose">Две проверки добавлены после первого запуска. В <code>HYPOTHESES.md</code> они отмечены как post-hoc. Вердикт они не меняют.</p>
+    <ul class="prose">
+      <li><b>Большая часть лишней ошибки на старых окнах не связана с возрастом.</b> На свежих окнах (возраст 0) исходная GRU тоже выше фильтра Калмана. Эта лишняя ошибка свежих окон составляет такую долю ошибки старых окон: 940: 16%, 941: 76%, 942: 61%. Другое заполнение не может убрать ошибку там, где ничего не заполняется. Если вычесть ошибку свежих окон, затухающее заполнение убирает такую долю остатка: 940: 85%, 941: 8%, 942: 28%.</li>
+      <li><b>Остаток — не только информация других сенсоров.</b> Фильтр Калмана, который видит только сенсор 0, всё равно лучше GRU с затухающим заполнением на старых окнах (MSE, GRU против фильтра): 941: 0.293 против 0.209, 942: 0.946 против 0.699. Фильтр использует всю историю сенсора 0 в окне. Затухающее заполнение использует только последнее значение.</li>
+    </ul>
+    <figure class="chart" id="split"><figcaption>Post-hoc: какая часть лишней ошибки старых окон есть и на свежих окнах (MSE сверх фильтра Калмана)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 346" role="img" aria-label="Post-hoc: какая часть лишней ошибки старых окон есть и на свежих окнах (MSE сверх фильтра Калмана)"><line class="grid" x1="150.0" x2="150.0" y1="8" y2="308"/><text class="tick" x="150.0" y="324" text-anchor="middle">0</text><line class="grid" x1="290.0" x2="290.0" y1="8" y2="308"/><text class="tick" x="290.0" y="324" text-anchor="middle">0.2</text><line class="grid" x1="430.0" x2="430.0" y1="8" y2="308"/><text class="tick" x="430.0" y="324" text-anchor="middle">0.4</text><line class="grid" x1="570.0" x2="570.0" y1="8" y2="308"/><text class="tick" x="570.0" y="324" text-anchor="middle">0.6</text><text class="glabel" x="140" y="62.0" text-anchor="end">сид 940</text><rect class="pt" x="150.0" y="14.0" width="8.6" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="сид 940 | Исходная GRU, свежие окна (возраст 0): 0.0123"/><text class="dlabel" x="164.6" y="26.0">0.012</text><rect class="pt" x="150.0" y="36.0" width="52.3" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 940 | Исходная GRU, старые окна (возраст 3+): 0.0747"/><text class="dlabel" x="208.3" y="48.0">0.075</text><rect class="pt" x="150.0" y="58.0" width="9.0" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="сид 940 | Затухающее заполнение, свежие окна: 0.0128"/><text class="dlabel" x="165.0" y="70.0">0.013</text><rect class="pt" x="150.0" y="80.0" width="15.4" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 940 | Затухающее заполнение, старые окна: 0.0221"/><text class="dlabel" x="171.4" y="92.0">0.022</text><text class="glabel" x="140" y="162.0" text-anchor="end">сид 941</text><rect class="pt" x="150.0" y="114.0" width="52.2" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="сид 941 | Исходная GRU, свежие окна (возраст 0): 0.0746"/><text class="dlabel" x="208.2" y="126.0">0.075</text><rect class="pt" x="150.0" y="136.0" width="68.8" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 941 | Исходная GRU, старые окна (возраст 3+): 0.0982"/><text class="dlabel" x="224.8" y="148.0">0.098</text><rect class="pt" x="150.0" y="158.0" width="50.7" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="сид 941 | Затухающее заполнение, свежие окна: 0.0724"/><text class="dlabel" x="206.7" y="170.0">0.072</text><rect class="pt" x="150.0" y="180.0" width="65.9" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 941 | Затухающее заполнение, старые окна: 0.0942"/><text class="dlabel" x="221.9" y="192.0">0.094</text><text class="glabel" x="140" y="262.0" text-anchor="end">сид 942</text><rect class="pt" x="150.0" y="214.0" width="204.0" height="16" rx="3" fill="var(--s1)" fill-opacity="0.45" data-tip="сид 942 | Исходная GRU, свежие окна (возраст 0): 0.2914"/><text class="dlabel" x="360.0" y="226.0">0.291</text><rect class="pt" x="150.0" y="236.0" width="332.2" height="16" rx="3" fill="var(--s1)" fill-opacity="1" data-tip="сид 942 | Исходная GRU, старые окна (возраст 3+): 0.4745"/><text class="dlabel" x="488.2" y="248.0">0.475</text><rect class="pt" x="150.0" y="258.0" width="189.1" height="16" rx="3" fill="var(--s3)" fill-opacity="0.45" data-tip="сид 942 | Затухающее заполнение, свежие окна: 0.2702"/><text class="dlabel" x="345.1" y="270.0">0.270</text><rect class="pt" x="150.0" y="280.0" width="281.6" height="16" rx="3" fill="var(--s3)" fill-opacity="1" data-tip="сид 942 | Затухающее заполнение, старые окна: 0.4022"/><text class="dlabel" x="437.6" y="292.0">0.402</text><text class="axis" x="360.0" y="342" text-anchor="middle">MSE сверх фильтра Калмана (среднее по 5 инициализациям)</text></svg></div><div class="legend"><span><i style="background:var(--s1);opacity:0.45"></i>Исходная GRU, свежие окна (возраст 0)</span><span><i style="background:var(--s1);opacity:1"></i>Исходная GRU, старые окна (возраст 3+)</span><span><i style="background:var(--s3);opacity:0.45"></i>Затухающее заполнение, свежие окна</span><span><i style="background:var(--s3);opacity:1"></i>Затухающее заполнение, старые окна</span></div></figure>
+    <p class="prose">Значит, затухающее заполнение исправляет поправку на возраст там, где она и есть главная ошибка (сид 940). В сидах 941 и 942 GRU с 8 нейронами далека от лучшего прогноза на всех окнах. Старые окна добавляют только часть ошибки.</p>
+  </div>
+  <div class="result">
+    <h3>Побочный результат: правило без обучения не хуже исходной GRU <span class="chip mid">Описание</span></h3>
+    <p class="prose">Затухающий persistence прогнозирует r(age + 6) · (last − mean) + mean, без обучения. На окнах scatter его RMSE против исходной GRU: 940: 0.457 против 0.462, 941: 0.520 против 0.520, 942: 0.865 против 0.872. Он ниже в 3 из 3 сидов, в сиде 941 — с очень малым отрывом. GRU с 8 нейронами при исходном бюджете не лучше правила без обучаемых параметров.</p>
+  </div>
+</section>
+
+<section id="intervals">
+  <h2>4. Интервалы с учётом возраста (E11)</h2>
+  <div class="result">
+    <h3>C1: один квантиль недопокрывает старые окна <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">С одним квантилем по калибровке scatter общее покрытие выглядит правильным: от 0.87 до 0.90 на масках scatter и block. На старых окнах при маске block оно равно 940: 0.80, 941: 0.88, 942: 0.83. Это ниже 0.85 в 2 из 3 сидов. Общее число скрывает сбой на тех окнах, где модель ошибается.</p>
+    <figure class="chart" id="cover"><figcaption>C1–C3: покрытие на старых окнах (возраст 3+), маска block, исходная GRU</figcaption><div class="svgwrap"><svg viewBox="0 0 640 338" role="img" aria-label="C1–C3: покрытие на старых окнах (возраст 3+), маска block, исходная GRU"><line class="grid" x1="90.0" x2="90.0" y1="24" y2="300"/><text class="tick" x="90.0" y="316" text-anchor="middle">0.7</text><line class="grid" x1="263.3" x2="263.3" y1="24" y2="300"/><text class="tick" x="263.3" y="316" text-anchor="middle">0.8</text><line class="grid" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="316" text-anchor="middle">0.9</text><line class="grid" x1="610.0" x2="610.0" y1="24" y2="300"/><text class="tick" x="610.0" y="316" text-anchor="middle">1</text><line class="ref" x1="350.0" x2="350.0" y1="24" y2="300"/><text class="tick" x="350.0" y="16" text-anchor="middle">порог</text><line class="ref" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="16" text-anchor="middle">цель</text><text class="glabel" x="80" y="74.0" text-anchor="end">сид 940</text><line x1="254.2" x2="308.9" y1="37.0" y2="37.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="270.6" cy="37.0" r="5.5" fill="var(--s1)" data-tip="сид 940 | Один квантиль, калибровка scatter: 0.804 (инициализации от 0.795 до 0.826)"/><line x1="226.8" x2="290.7" y1="57.0" y2="57.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="254.2" cy="57.0" r="5.5" fill="var(--s4)" data-tip="сид 940 | Один квантиль, + синтетические пропуски: 0.795 (инициализации от 0.779 до 0.816)"/><line x1="391.1" x2="464.0" y1="77.0" y2="77.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="438.5" cy="77.0" r="5.5" fill="var(--s5)" data-tip="сид 940 | По интервалам возраста, калибровка scatter: 0.901 (инициализации от 0.874 до 0.916)"/><line x1="336.3" x2="381.9" y1="97.0" y2="97.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="358.2" cy="97.0" r="5.5" fill="var(--s3)" data-tip="сид 940 | По интервалам возраста, + синтетические пропуски: 0.855 (инициализации от 0.842 до 0.868)"/><text class="glabel" x="80" y="166.0" text-anchor="end">сид 941</text><line x1="373.6" x2="434.9" y1="129.0" y2="129.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="408.7" cy="129.0" r="5.5" fill="var(--s1)" data-tip="сид 941 | Один квантиль, калибровка scatter: 0.884 (инициализации от 0.864 до 0.899)"/><line x1="382.4" x2="443.7" y1="149.0" y2="149.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="412.2" cy="149.0" r="5.5" fill="var(--s4)" data-tip="сид 941 | Один квантиль, + синтетические пропуски: 0.886 (инициализации от 0.869 до 0.904)"/><line x1="583.7" x2="583.7" y1="169.0" y2="169.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="583.7" cy="169.0" r="5.5" fill="var(--s5)" data-tip="сид 941 | По интервалам возраста, калибровка scatter: 0.985 (инициализации от 0.985 до 0.985)"/><line x1="522.5" x2="566.2" y1="189.0" y2="189.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="548.7" cy="189.0" r="5.5" fill="var(--s3)" data-tip="сид 941 | По интервалам возраста, + синтетические пропуски: 0.965 (инициализации от 0.949 до 0.975)"/><text class="glabel" x="80" y="258.0" text-anchor="end">сид 942</text><line x1="289.4" x2="329.5" y1="221.0" y2="221.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="307.4" cy="221.0" r="5.5" fill="var(--s1)" data-tip="сид 942 | Один квантиль, калибровка scatter: 0.825 (инициализации от 0.815 до 0.838)"/><line x1="309.4" x2="349.5" y1="241.0" y2="241.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="327.5" cy="241.0" r="5.5" fill="var(--s4)" data-tip="сид 942 | Один квантиль, + синтетические пропуски: 0.837 (инициализации от 0.827 до 0.850)"/><line x1="600.0" x2="610.0" y1="261.0" y2="261.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="608.0" cy="261.0" r="5.5" fill="var(--s5)" data-tip="сид 942 | По интервалам возраста, калибровка scatter: 0.999 (инициализации от 0.994 до 1.000)"/><line x1="419.6" x2="479.7" y1="281.0" y2="281.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="451.7" cy="281.0" r="5.5" fill="var(--s3)" data-tip="сид 942 | По интервалам возраста, + синтетические пропуски: 0.909 (инициализации от 0.890 до 0.925)"/><text class="axis" x="350.0" y="334" text-anchor="middle">доля таргетов внутри 90% интервала</text></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>Один квантиль, калибровка scatter</span><span><i style="background:var(--s4)"></i>Один квантиль, + синтетические пропуски</span><span><i style="background:var(--s5)"></i>По интервалам возраста, калибровка scatter</span><span><i style="background:var(--s3)"></i>По интервалам возраста, + синтетические пропуски</span><span>линия = разброс по 5 инициализациям</span></div></figure>
+  </div>
+  <div class="result">
+    <h3>C3: синтетические пропуски сами по себе не помогают <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">Если добавить в калибровку окна с пропусками по 4 и 16 шагов и оставить один квантиль, покрытие старых окон равно 940: 0.79, 941: 0.89, 942: 0.84. Это ниже 0.85 в 2 из 3 сидов. Старые окна в калибровке всё ещё в меньшинстве, поэтому единый квантиль почти не сдвигается.</p>
+  </div>
+  <div class="result">
+    <h3>C2: квантиль на каждый интервал возраста держит покрытие на невиданных блоках <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">С отдельным квантилем на каждый интервал возраста и с окнами пропусков в калибровке покрытие старых окон равно 940: 0.85, 941: 0.96, 942: 0.91. Это 0.85 или больше в 3 из 3 сидов. Общее покрытие на обеих масках: от 0.88 до 0.91. Блоков по 8 шагов в калибровке не было. Калибровку несёт интервал возраста, а не картина пропусков. Сид 940 близок к порогу.</p>
+    <figure class="chart" id="bins"><figcaption>Покрытие по возрасту сенсора 0 в точке прогноза, маска block, исходная GRU (среднее по 3 сидам)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 320" role="img" aria-label="Покрытие по возрасту сенсора 0 в точке прогноза, маска block, исходная GRU (среднее по 3 сидам)"><line class="grid" x1="52" x2="624" y1="280.0" y2="280.0"/><text class="tick" x="46" y="284.0" text-anchor="end">0.7</text><line class="grid" x1="52" x2="624" y1="192.0" y2="192.0"/><text class="tick" x="46" y="196.0" text-anchor="end">0.8</text><line class="grid" x1="52" x2="624" y1="104.0" y2="104.0"/><text class="tick" x="46" y="108.0" text-anchor="end">0.9</text><line class="grid" x1="52" x2="624" y1="16.0" y2="16.0"/><text class="tick" x="46" y="20.0" text-anchor="end">1</text><line class="ref" x1="52" x2="624" y1="104.0" y2="104.0"/><text class="tick" x="52.0" y="298" text-anchor="middle">0</text><text class="tick" x="338.0" y="298" text-anchor="middle">1-2</text><text class="tick" x="624.0" y="298" text-anchor="middle">3+</text><text class="axis" x="338.0" y="316" text-anchor="middle">возраст сенсора 0 в точке прогноза (шаги)</text><text class="axis" x="12" y="148.0" text-anchor="middle" transform="rotate(-90 12 148.0)">доля таргетов внутри интервала</text><path d="M52.0,111.3 L338.0,86.3 L624.0,49.8" fill="none" stroke="var(--s5)" stroke-width="2"/><circle class="pt" cx="52.0" cy="111.3" r="4.5" fill="var(--s5)" data-tip="По интервалам возраста, калибровка scatter | 0: 0.892"/><circle class="pt" cx="338.0" cy="86.3" r="4.5" fill="var(--s5)" data-tip="По интервалам возраста, калибровка scatter | 1-2: 0.920"/><circle class="pt" cx="624.0" cy="49.8" r="4.5" fill="var(--s5)" data-tip="По интервалам возраста, калибровка scatter | 3+: 0.962"/><path d="M52.0,113.6 L338.0,73.6 L624.0,95.8" fill="none" stroke="var(--s3)" stroke-width="2"/><circle class="pt" cx="52.0" cy="113.6" r="4.5" fill="var(--s3)" data-tip="По интервалам возраста, + синтетические пропуски | 0: 0.889"/><circle class="pt" cx="338.0" cy="73.6" r="4.5" fill="var(--s3)" data-tip="По интервалам возраста, + синтетические пропуски | 1-2: 0.935"/><circle class="pt" cx="624.0" cy="95.8" r="4.5" fill="var(--s3)" data-tip="По интервалам возраста, + синтетические пропуски | 3+: 0.909"/><path d="M52.0,102.9 L338.0,100.9 L624.0,157.5" fill="none" stroke="var(--s4)" stroke-width="2"/><circle class="pt" cx="52.0" cy="102.9" r="4.5" fill="var(--s4)" data-tip="Один квантиль, + синтетические пропуски | 0: 0.901"/><circle class="pt" cx="338.0" cy="100.9" r="4.5" fill="var(--s4)" data-tip="Один квантиль, + синтетические пропуски | 1-2: 0.904"/><circle class="pt" cx="624.0" cy="157.5" r="4.5" fill="var(--s4)" data-tip="Один квантиль, + синтетические пропуски | 3+: 0.839"/><path d="M52.0,107.1 L338.0,111.4 L624.0,158.7" fill="none" stroke="var(--s1)" stroke-width="2"/><circle class="pt" cx="52.0" cy="107.1" r="4.5" fill="var(--s1)" data-tip="Один квантиль, калибровка scatter | 0: 0.896"/><circle class="pt" cx="338.0" cy="111.4" r="4.5" fill="var(--s1)" data-tip="Один квантиль, калибровка scatter | 1-2: 0.892"/><circle class="pt" cx="624.0" cy="158.7" r="4.5" fill="var(--s1)" data-tip="Один квантиль, калибровка scatter | 3+: 0.838"/></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>Один квантиль, калибровка scatter</span><span><i style="background:var(--s4)"></i>Один квантиль, + синтетические пропуски</span><span><i style="background:var(--s5)"></i>По интервалам возраста, калибровка scatter</span><span><i style="background:var(--s3)"></i>По интервалам возраста, + синтетические пропуски</span><span>пунктир: целевое покрытие 0.90</span></div></figure>
+    <p class="prose"><b>Нужны обе части.</b> Без окон пропусков в интервале старых окон мало калибровочных окон: от 4 до 11 на половину dev. Для сидов 941 и 942 в некоторых половинах окон не хватает для 90% квантиля, и интервал становится бесконечным. С окнами пропусков в этом интервале от 160 до 206 окон.</p>
+    <p class="prose"><b>Цена.</b> При маске block интервалы с учётом возраста шире одного квантиля scatter: в целом — от 1% до 4%, на старых окнах — от 15% до 22%. На свежих окнах ширина меняется на величину от -5% до +0%.</p>
+  </div>
+  <div class="result">
+    <h3>Проверки результата <span class="chip mid">Описание</span></h3>
+    <p class="prose"><b>Больше пропусков.</b> Интервал старых окон выше опирается на небольшое число разных пропусков на сид: от 21 до 23 (от 173 до 198 окон). Если объединить ещё 10 выборок маски block, разных пропусков на сид становится от 228 до 235. Тогда доля покрытых старых окон: от 0.84 до 0.87 для одного квантиля scatter и от 0.89 до 0.92 для версии с учётом возраста. Направление то же, недопокрытие меньше.</p>
+    <figure class="chart" id="cover-extra"><figcaption>То же, по 10 дополнительным выборкам маски block (больше разных пропусков)</figcaption><div class="svgwrap"><svg viewBox="0 0 640 338" role="img" aria-label="То же, по 10 дополнительным выборкам маски block (больше разных пропусков)"><line class="grid" x1="90.0" x2="90.0" y1="24" y2="300"/><text class="tick" x="90.0" y="316" text-anchor="middle">0.7</text><line class="grid" x1="263.3" x2="263.3" y1="24" y2="300"/><text class="tick" x="263.3" y="316" text-anchor="middle">0.8</text><line class="grid" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="316" text-anchor="middle">0.9</text><line class="grid" x1="610.0" x2="610.0" y1="24" y2="300"/><text class="tick" x="610.0" y="316" text-anchor="middle">1</text><line class="ref" x1="350.0" x2="350.0" y1="24" y2="300"/><text class="tick" x="350.0" y="16" text-anchor="middle">порог</text><line class="ref" x1="436.7" x2="436.7" y1="24" y2="300"/><text class="tick" x="436.7" y="16" text-anchor="middle">цель</text><text class="glabel" x="80" y="74.0" text-anchor="end">сид 940</text><line x1="371.3" x2="391.8" y1="37.0" y2="37.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="380.6" cy="37.0" r="5.5" fill="var(--s1)" data-tip="сид 940 | Один квантиль, калибровка scatter: 0.868 (инициализации от 0.862 до 0.874)"/><line x1="365.7" x2="391.8" y1="57.0" y2="57.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="377.1" cy="57.0" r="5.5" fill="var(--s4)" data-tip="сид 940 | Один квантиль, + синтетические пропуски: 0.866 (инициализации от 0.859 до 0.874)"/><line x1="466.4" x2="494.4" y1="77.0" y2="77.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="480.6" cy="77.0" r="5.5" fill="var(--s5)" data-tip="сид 940 | По интервалам возраста, калибровка scatter: 0.925 (инициализации от 0.917 до 0.933)"/><line x1="409.5" x2="437.5" y1="97.0" y2="97.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="427.8" cy="97.0" r="5.5" fill="var(--s3)" data-tip="сид 940 | По интервалам возраста, + синтетические пропуски: 0.895 (инициализации от 0.884 до 0.900)"/><text class="glabel" x="80" y="166.0" text-anchor="end">сид 941</text><line x1="378.0" x2="400.3" y1="129.0" y2="129.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="387.8" cy="129.0" r="5.5" fill="var(--s1)" data-tip="сид 941 | Один квантиль, калибровка scatter: 0.872 (инициализации от 0.866 до 0.879)"/><line x1="390.1" x2="405.9" y1="149.0" y2="149.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="396.2" cy="149.0" r="5.5" fill="var(--s4)" data-tip="сид 941 | Один квантиль, + синтетические пропуски: 0.877 (инициализации от 0.873 до 0.882)"/><line x1="500.0" x2="514.9" y1="169.0" y2="169.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="510.5" cy="169.0" r="5.5" fill="var(--s5)" data-tip="сид 941 | По интервалам возраста, калибровка scatter: 0.943 (инициализации от 0.937 до 0.945)"/><line x1="460.9" x2="478.6" y1="189.0" y2="189.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="470.0" cy="189.0" r="5.5" fill="var(--s3)" data-tip="сид 941 | По интервалам возраста, + синтетические пропуски: 0.919 (инициализации от 0.914 до 0.924)"/><text class="glabel" x="80" y="258.0" text-anchor="end">сид 942</text><line x1="328.1" x2="348.6" y1="221.0" y2="221.0" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="339.1" cy="221.0" r="5.5" fill="var(--s1)" data-tip="сид 942 | Один квантиль, калибровка scatter: 0.844 (инициализации от 0.837 до 0.849)"/><line x1="343.0" x2="373.8" y1="241.0" y2="241.0" stroke="var(--s4)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="358.4" cy="241.0" r="5.5" fill="var(--s4)" data-tip="сид 942 | Один квантиль, + синтетические пропуски: 0.855 (инициализации от 0.846 до 0.864)"/><line x1="602.5" x2="608.1" y1="261.0" y2="261.0" stroke="var(--s5)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="606.1" cy="261.0" r="5.5" fill="var(--s5)" data-tip="сид 942 | По интервалам возраста, калибровка scatter: 0.998 (инициализации от 0.996 до 0.999)"/><line x1="435.5" x2="475.6" y1="281.0" y2="281.0" stroke="var(--s3)" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle class="pt" cx="460.1" cy="281.0" r="5.5" fill="var(--s3)" data-tip="сид 942 | По интервалам возраста, + синтетические пропуски: 0.914 (инициализации от 0.899 до 0.922)"/><text class="axis" x="350.0" y="334" text-anchor="middle">доля таргетов внутри 90% интервала</text></svg></div><div class="legend"><span><i style="background:var(--s1)"></i>Один квантиль, калибровка scatter</span><span><i style="background:var(--s4)"></i>Один квантиль, + синтетические пропуски</span><span><i style="background:var(--s5)"></i>По интервалам возраста, калибровка scatter</span><span><i style="background:var(--s3)"></i>По интервалам возраста, + синтетические пропуски</span><span>линия = разброс по 5 инициализациям</span></div></figure>
+    <p class="prose"><b>Другие сенсоры (H4).</b> Окна, где сенсор 0 свежий, а другой сенсор старый (3 шага и больше): на сид при маске block их от 392 до 438. Все четыре версии покрывают их на уровне от 0.87 до 0.91. Для покрытия интервала возраста сенсора 0 достаточно.</p>
+    <p class="prose"><b>Вокруг GRU с затухающим заполнением.</b> Один квантиль scatter покрывает такую долю старых окон: 940: 0.86, 941: 0.89, 942: 0.85. Версия с учётом возраста: 940: 0.87, 941: 0.95, 942: 0.90. Ошибки с затухающим заполнением меньше зависят от возраста, поэтому один квантиль ошибается реже, но интервалы возраста всё равно помогают.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>5. Пределы, зарегистрированные для финального запуска</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Финальный тест скрывает высокие показания (маска value). Тогда сам пропуск говорит, что значение высокое. Тянуть удерживаемое значение к среднему — значит тянуть не туда, и ошибки при данном возрасте отличаются от ошибок на случайных пропусках. Два предсказания записаны до загрузки любых тестовых данных:</p>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="id">L1 · затухающее заполнение</span><h3>Выигрыш уменьшается вдвое или сильнее</h3><p>При маске value выигрыш затухающего заполнения над исходной GRU в MSE на старых окнах не больше половины его выигрыша при маске block на том же тестовом периоде.</p><p class="test">Опровергается, если отношение больше 0.5 в 2 из 3 сидов. <span class="chip mid">Не проверена</span></p></div>
+    <div class="card"><span class="id">L2 · интервалы</span><h3>Покрытие ломается</h3><p>При маске value покрытие с учётом возраста при возрасте 3+ падает ниже 0.85, а при маске block на том же тестовом периоде остаётся 0.85 или выше.</p><p class="test">Опровергается, если обе части не выполняются в 2 из 3 сидов. <span class="chip mid">Не проверена</span></p></div>
+  </div>
+  <p class="note">Замораживаются: затухающее заполнение всех сенсоров и интервалы с учётом возраста с окнами пропусков. Финальный запуск должен оценить на тестовом периоде и маски scatter и block. Только так можно отделить эффект более позднего периода от эффекта новой маски.</p>
+</section>
+
+<section id="conclusion">
+  <h2>6. Вывод</h2>
+  <div class="claim">
+    <p><strong>Исправление:</strong> перенос поправки во вход делает с кривой доверия то, что нужно (3 из 3 сидов). Большую часть ошибки на старых окнах оно убирает только там, где эта ошибка — в основном ошибка доверия (1 из 3 сидов). В остальных сидах GRU далека от лучшего прогноза на всех окнах. Зарегистрированная гипотеза о методе H7 отвергнута.</p>
+    <p><strong>Диагностика:</strong> один интервал на все окна недопокрывает старые окна в 2 из 3 сидов. Отдельный квантиль на каждый интервал возраста сенсора 0, откалиброванный с синтетическими пропусками, восстанавливает покрытие в 3 из 3 сидов на картине пропусков, которой не было в калибровке, при небольшой цене в ширине. Нужны обе части: пропуски сами по себе не исправляют покрытие, а интервалам возраста без них не хватает калибровочных окон.</p>
+  </div>
+  <h3>Ограничения</h3>
+  <ul class="prose">
+    <li>Старые окна опираются на небольшое число разных пропусков: от 21 до 23 на сид. Поэтому у покрытия на них большая выборочная ошибка. 10 дополнительных выборок маски помогают, но используют те же таргеты.</li>
+    <li>Перекрывающиеся окна не взаимозаменяемы (not exchangeable), поэтому гарантия конформного метода приближённая. Две половины dev не делят показаний и таргетов, но каждая половина — один отрезок времени.</li>
+    <li>Только синтетические данные и только dev. L1 и L2 не проверены.</li>
+    <li>Условия опровержения записаны после небольших пилотов на тех же dev-данных.</li>
+    <li>ACP-TSM (TMLR 2026) — ближайшая работа о конформных интервалах для рядов с пропусками. Мы прочитали только её аннотацию. Мы не утверждаем, что калибровка по возрасту — новая идея.</li>
+  </ul>
+  <h3>Следующие шаги</h3>
+  <ol class="prose">
+    <li>Посмотреть эти dev-результаты. Затем закоммитить, поставить тег на замороженное состояние и больше не менять настройки.</li>
+    <li>Один раз запустить финал: исходная GRU, GRU с затухающим заполнением и интервалы на тестовом периоде, с масками scatter, block и value. Сообщить L1 и L2 по сидам.</li>
+  </ol>
+</section>
+
+<section id="details">
+  <h2>Таблицы по сидам</h2>
+  <details open><summary>E10: затухающее заполнение, все варианты на одних и тех же dev-окнах (RMSE и MSE в исходных единицах; среднее по 5 инициализациям)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Вариант</th><th>RMSE scatter</th><th>RMSE block</th><th>Разрыв</th><th>MSE старых окон</th><th>Лишняя ошибка, старые<span class="d">разброс по инициализациям</span></th><th>Лишняя ошибка, свежие</th><th>Убрано</th><th>Доверие, возраст 0 / 9+</th></tr></thead>
+      <tbody><tr><td>940</td><td>Фильтр Калмана (ориентир)</td><td>0.4455</td><td>0.4543</td><td>+0.0088</td><td>0.225</td><td>0</td><td>0</td><td>-</td><td>0.30 / 0.02</td></tr>
+<tr><td>940</td><td>Persistence</td><td>0.5518</td><td>0.5899</td><td>+0.0381</td><td>0.555</td><td>0.329</td><td>0.092</td><td>-341%</td><td>-</td></tr>
+<tr><td>940</td><td>Затухающий persistence</td><td>0.4569</td><td>0.4591</td><td>+0.0022</td><td>0.242</td><td>0.017</td><td>0.004</td><td>77%</td><td>-</td></tr>
+<tr><td>940</td><td>GRU, исходная</td><td>0.4621</td><td>0.4797</td><td>+0.0176</td><td>0.300</td><td>0.075<span class="d">от 0.058 до 0.088</span></td><td>0.012</td><td>0%</td><td>0.23 / 0.34</td></tr>
+<tr><td>940</td><td>GRU, вход с возрастом</td><td>0.4621</td><td>0.4800</td><td>+0.0179</td><td>0.301</td><td>0.076<span class="d">от 0.058 до 0.089</span></td><td>0.012</td><td>-1%</td><td>0.23 / 0.34</td></tr>
+<tr><td>940</td><td>GRU, затухающее заполнение, сенсор 0</td><td>0.4614</td><td>0.4692</td><td>+0.0078</td><td>0.253</td><td>0.028<span class="d">от 0.018 до 0.035</span></td><td>0.012</td><td>63%</td><td>0.23 / 0.07</td></tr>
+<tr><td>940</td><td>GRU, затухающее заполнение, все сенсоры</td><td>0.4604</td><td>0.4686</td><td>+0.0082</td><td>0.248</td><td>0.022<span class="d">от 0.013 до 0.028</span></td><td>0.013</td><td>70%</td><td>0.23 / 0.06</td></tr>
+<tr><td>941</td><td>Фильтр Калмана (ориентир)</td><td>0.4448</td><td>0.4465</td><td>+0.0017</td><td>0.199</td><td>0</td><td>0</td><td>-</td><td>0.26 / 0.01</td></tr>
+<tr><td>941</td><td>Persistence</td><td>0.5800</td><td>0.5953</td><td>+0.0153</td><td>0.496</td><td>0.298</td><td>0.122</td><td>-203%</td><td>-</td></tr>
+<tr><td>941</td><td>Затухающий persistence</td><td>0.5195</td><td>0.5362</td><td>+0.0167</td><td>0.410</td><td>0.212</td><td>0.054</td><td>-115%</td><td>-</td></tr>
+<tr><td>941</td><td>GRU, исходная</td><td>0.5200</td><td>0.5278</td><td>+0.0078</td><td>0.297</td><td>0.098<span class="d">от 0.069 до 0.122</span></td><td>0.075</td><td>0%</td><td>0.22 / 0.32</td></tr>
+<tr><td>941</td><td>GRU, вход с возрастом</td><td>0.5200</td><td>0.5274</td><td>+0.0074</td><td>0.296</td><td>0.097<span class="d">от 0.068 до 0.121</span></td><td>0.074</td><td>1%</td><td>0.22 / 0.32</td></tr>
+<tr><td>941</td><td>GRU, затухающее заполнение, сенсор 0</td><td>0.5193</td><td>0.5251</td><td>+0.0058</td><td>0.286</td><td>0.087<span class="d">от 0.060 до 0.114</span></td><td>0.074</td><td>11%</td><td>0.23 / 0.05</td></tr>
+<tr><td>941</td><td>GRU, затухающее заполнение, все сенсоры</td><td>0.5197</td><td>0.5252</td><td>+0.0055</td><td>0.293</td><td>0.094<span class="d">от 0.069 до 0.119</span></td><td>0.072</td><td>4%</td><td>0.23 / 0.05</td></tr>
+<tr><td>942</td><td>Фильтр Калмана (ориентир)</td><td>0.7058</td><td>0.7100</td><td>+0.0042</td><td>0.544</td><td>0</td><td>0</td><td>-</td><td>0.39 / 0.01</td></tr>
+<tr><td>942</td><td>Persistence</td><td>1.0241</td><td>1.0890</td><td>+0.0649</td><td>1.662</td><td>1.118</td><td>0.587</td><td>-136%</td><td>-</td></tr>
+<tr><td>942</td><td>Затухающий persistence</td><td>0.8647</td><td>0.8988</td><td>+0.0341</td><td>0.985</td><td>0.441</td><td>0.274</td><td>7%</td><td>-</td></tr>
+<tr><td>942</td><td>GRU, исходная</td><td>0.8725</td><td>0.9078</td><td>+0.0353</td><td>1.018</td><td>0.475<span class="d">от 0.435 до 0.519</span></td><td>0.291</td><td>0%</td><td>0.18 / 0.17</td></tr>
+<tr><td>942</td><td>GRU, вход с возрастом</td><td>0.8724</td><td>0.9076</td><td>+0.0352</td><td>1.021</td><td>0.477<span class="d">от 0.438 до 0.529</span></td><td>0.290</td><td>-1%</td><td>0.18 / 0.17</td></tr>
+<tr><td>942</td><td>GRU, затухающее заполнение, сенсор 0</td><td>0.8716</td><td>0.9039</td><td>+0.0323</td><td>0.985</td><td>0.441<span class="d">от 0.411 до 0.483</span></td><td>0.290</td><td>7%</td><td>0.19 / -0.00</td></tr>
+<tr><td>942</td><td>GRU, затухающее заполнение, все сенсоры</td><td>0.8701</td><td>0.8906</td><td>+0.0205</td><td>0.946</td><td>0.402<span class="d">от 0.371 до 0.447</span></td><td>0.270</td><td>15%</td><td>0.18 / -0.00</td></tr></tbody>
+    </table></div>
+    <p class="note">Старые окна: маска block, сенсору 0 в точке прогноза 3 шага и больше. Лишняя ошибка: MSE сверх 24-шагового оконного фильтра Калмана на тех же окнах. Убрано: доля лишней ошибки исходной GRU на старых окнах. Доверие для persistence не измерялось.</p>
+  </details>
+  <details><summary>E11: покрытие и ширина 90% интервалов (среднее по 5 инициализациям)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Модель, интервал</th><th>Покр. scatter</th><th>Покр. block</th><th>Block, возраст 0</th><th>Block, 1-2</th><th>Block, 3+<span class="d">разброс по инициализациям</span></th><th>3+, ещё 10 выборок</th><th>Другой сенсор старый</th><th>Ширина block</th><th>Ширина 3+</th><th>Бесконечные</th></tr></thead>
+      <tbody><tr><td>940</td><td>исходная GRU, один квантиль, калибровка scatter</td><td>0.891</td><td>0.874</td><td>0.897</td><td>0.849</td><td>0.804<span class="d">от 0.795 до 0.826</span></td><td>0.868</td><td>0.884</td><td>1.460</td><td>1.455</td><td>0</td></tr>
+<tr><td>940</td><td>исходная GRU, один квантиль, + синтетические пропуски</td><td>0.891</td><td>0.873</td><td>0.897</td><td>0.858</td><td>0.795<span class="d">от 0.779 до 0.816</span></td><td>0.866</td><td>0.885</td><td>1.457</td><td>1.451</td><td>0</td></tr>
+<tr><td>940</td><td>исходная GRU, по интервалам возраста, калибровка scatter</td><td>0.898</td><td>0.892</td><td>0.890</td><td>0.886</td><td>0.901<span class="d">от 0.874 до 0.916</span></td><td>0.925</td><td>0.878</td><td>1.505</td><td>1.747</td><td>0</td></tr>
+<tr><td>940</td><td>исходная GRU, по интервалам возраста, + синтетические пропуски</td><td>0.895</td><td>0.879</td><td>0.883</td><td>0.908</td><td>0.855<span class="d">от 0.842 до 0.868</span></td><td>0.895</td><td>0.869</td><td>1.469</td><td>1.680</td><td>0</td></tr>
+<tr><td>940</td><td>затухающее заполнение, один квантиль, калибровка scatter</td><td>0.897</td><td>0.889</td><td>0.899</td><td>0.874</td><td>0.860<span class="d">от 0.842 до 0.874</span></td><td>0.881</td><td>0.886</td><td>1.467</td><td>1.462</td><td>0</td></tr>
+<tr><td>940</td><td>затухающее заполнение, один квантиль, + синтетические пропуски</td><td>0.889</td><td>0.882</td><td>0.894</td><td>0.862</td><td>0.849<span class="d">от 0.837 до 0.863</span></td><td>0.875</td><td>0.881</td><td>1.448</td><td>1.441</td><td>0</td></tr>
+<tr><td>940</td><td>затухающее заполнение, по интервалам возраста, калибровка scatter</td><td>0.900</td><td>0.899</td><td>0.889</td><td>0.895</td><td>0.932<span class="d">от 0.916 до 0.953</span></td><td>0.924</td><td>0.877</td><td>1.497</td><td>1.692</td><td>0</td></tr>
+<tr><td>940</td><td>затухающее заполнение, по интервалам возраста, + синтетические пропуски</td><td>0.894</td><td>0.879</td><td>0.880</td><td>0.902</td><td>0.869<span class="d">от 0.863 до 0.879</span></td><td>0.892</td><td>0.866</td><td>1.452</td><td>1.617</td><td>0</td></tr>
+<tr><td>941</td><td>исходная GRU, один квантиль, калибровка scatter</td><td>0.903</td><td>0.889</td><td>0.890</td><td>0.897</td><td>0.884<span class="d">от 0.864 до 0.899</span></td><td>0.872</td><td>0.901</td><td>1.728</td><td>1.725</td><td>0</td></tr>
+<tr><td>941</td><td>исходная GRU, один квантиль, + синтетические пропуски</td><td>0.910</td><td>0.896</td><td>0.898</td><td>0.912</td><td>0.886<span class="d">от 0.869 до 0.904</span></td><td>0.877</td><td>0.911</td><td>1.756</td><td>1.750</td><td>0</td></tr>
+<tr><td>941</td><td>исходная GRU, по интервалам возраста, калибровка scatter</td><td>0.907</td><td>0.909</td><td>0.881</td><td>0.956</td><td>0.985<span class="d">от 0.985 до 0.985</span></td><td>0.943</td><td>0.893</td><td>1.726</td><td>1.965</td><td>455</td></tr>
+<tr><td>941</td><td>исходная GRU, по интервалам возраста, + синтетические пропуски</td><td>0.907</td><td>0.908</td><td>0.886</td><td>0.956</td><td>0.965<span class="d">от 0.949 до 0.975</span></td><td>0.919</td><td>0.897</td><td>1.794</td><td>2.102</td><td>0</td></tr>
+<tr><td>941</td><td>затухающее заполнение, один квантиль, калибровка scatter</td><td>0.903</td><td>0.894</td><td>0.894</td><td>0.912</td><td>0.888<span class="d">от 0.859 до 0.919</span></td><td>0.886</td><td>0.906</td><td>1.720</td><td>1.716</td><td>0</td></tr>
+<tr><td>941</td><td>затухающее заполнение, один квантиль, + синтетические пропуски</td><td>0.908</td><td>0.898</td><td>0.897</td><td>0.919</td><td>0.892<span class="d">от 0.864 до 0.919</span></td><td>0.890</td><td>0.911</td><td>1.738</td><td>1.733</td><td>0</td></tr>
+<tr><td>941</td><td>затухающее заполнение, по интервалам возраста, калибровка scatter</td><td>0.908</td><td>0.911</td><td>0.885</td><td>0.966</td><td>0.979<span class="d">от 0.970 до 0.985</span></td><td>0.955</td><td>0.899</td><td>1.719</td><td>1.924</td><td>455</td></tr>
+<tr><td>941</td><td>затухающее заполнение, по интервалам возраста, + синтетические пропуски</td><td>0.907</td><td>0.907</td><td>0.888</td><td>0.963</td><td>0.951<span class="d">от 0.944 до 0.955</span></td><td>0.927</td><td>0.901</td><td>1.757</td><td>1.999</td><td>0</td></tr>
+<tr><td>942</td><td>исходная GRU, один квантиль, калибровка scatter</td><td>0.901</td><td>0.890</td><td>0.902</td><td>0.929</td><td>0.825<span class="d">от 0.815 до 0.838</span></td><td>0.844</td><td>0.884</td><td>2.903</td><td>2.898</td><td>0</td></tr>
+<tr><td>942</td><td>исходная GRU, один квантиль, + синтетические пропуски</td><td>0.915</td><td>0.898</td><td>0.909</td><td>0.940</td><td>0.837<span class="d">от 0.827 до 0.850</span></td><td>0.855</td><td>0.892</td><td>2.980</td><td>2.973</td><td>0</td></tr>
+<tr><td>942</td><td>исходная GRU, по интервалам возраста, калибровка scatter</td><td>0.905</td><td>0.924</td><td>0.905</td><td>0.918</td><td>0.999<span class="d">от 0.994 до 1.000</span></td><td>0.998</td><td>0.889</td><td>3.213</td><td>5.486</td><td>400</td></tr>
+<tr><td>942</td><td>исходная GRU, по интервалам возраста, + синтетические пропуски</td><td>0.906</td><td>0.904</td><td>0.899</td><td>0.940</td><td>0.909<span class="d">от 0.890 до 0.925</span></td><td>0.914</td><td>0.883</td><td>3.021</td><td>3.480</td><td>0</td></tr>
+<tr><td>942</td><td>затухающее заполнение, один квантиль, калибровка scatter</td><td>0.903</td><td>0.899</td><td>0.906</td><td>0.940</td><td>0.852<span class="d">от 0.844 до 0.861</span></td><td>0.865</td><td>0.890</td><td>2.898</td><td>2.894</td><td>0</td></tr>
+<tr><td>942</td><td>затухающее заполнение, один квантиль, + синтетические пропуски</td><td>0.906</td><td>0.904</td><td>0.911</td><td>0.940</td><td>0.862<span class="d">от 0.844 до 0.884</span></td><td>0.869</td><td>0.896</td><td>2.929</td><td>2.923</td><td>0</td></tr>
+<tr><td>942</td><td>затухающее заполнение, по интервалам возраста, калибровка scatter</td><td>0.904</td><td>0.929</td><td>0.911</td><td>0.926</td><td>1.000<span class="d">от 1.000 до 1.000</span></td><td>0.999</td><td>0.897</td><td>3.214</td><td>5.535</td><td>400</td></tr>
+<tr><td>942</td><td>затухающее заполнение, по интервалам возраста, + синтетические пропуски</td><td>0.901</td><td>0.906</td><td>0.903</td><td>0.945</td><td>0.904<span class="d">от 0.890 до 0.913</span></td><td>0.912</td><td>0.890</td><td>2.957</td><td>3.278</td><td>0</td></tr></tbody>
+    </table></div>
+    <p class="note">Ширина: полная ширина интервала в исходных единицах, среднее по конечным интервалам. Бесконечные: число окон проверки (по 5 инициализациям) с бесконечным интервалом, потому что калибровочный интервал возраста был слишком мал.</p>
+  </details>
+  <details><summary>Охват: сколько окон и пропусков стоит за каждым числом</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Окон dev</th><th>Доля старых scatter / block</th><th>Старых окон (block)</th><th>Разных пропусков</th><th>Показаний сенсора 0 на окно scatter / block</th><th>Половины E11</th><th>Старых калибровочных окон, scatter</th><th>Старых калибровочных окон, + пропуски</th><th>Старых окон / пропусков в E11</th><th>Пропусков в 10 доп. выборках</th></tr></thead>
+      <tbody><tr><td>940</td><td>931</td><td>0.021 / 0.206</td><td>192</td><td>22</td><td>17.2 / 17.1</td><td>452 / 452</td><td>9 / 11</td><td>187 / 183</td><td>190 / 23</td><td>228</td></tr>
+<tr><td>941</td><td>938</td><td>0.014 / 0.213</td><td>200</td><td>21</td><td>17.5 / 17.3</td><td>458 / 452</td><td>4 / 9</td><td>198 / 170</td><td>198 / 21</td><td>232</td></tr>
+<tr><td>942</td><td>935</td><td>0.020 / 0.190</td><td>178</td><td>23</td><td>17.3 / 17.5</td><td>457 / 452</td><td>7 / 11</td><td>160 / 206</td><td>173 / 22</td><td>235</td></tr></tbody>
+    </table></div>
+  </details>
+  <details><summary>Воспроизведение</summary>
+<pre>P=python   # Python 3, NumPy; запуск из корня репозитория
+$P research/e10_decayed_fill.py     # обучает GRU с затухающим заполнением, пишет results/e10_decayed_fill.json
+$P research/e11_age_conformal.py    # без обучения, пишет results/e11_age_conformal.json
+$P research/test_research.py && $P report/build_step2.py</pre>
+    <p class="note">Только CPU. Оба скрипта работают меньше минуты на 10 ядрах. Скрипт строит обе версии страницы: <code>report/step2.html</code> (английская) и <code>report/step2_ru.html</code> (русская).</p></details>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip');
+    tip.hidden = false;
+    var x = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  });
+})();
+</script>

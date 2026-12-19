@@ -144,7 +144,7 @@ python research/e9_beijing.py              # E9: Beijing PM2.5, 3 target station
 python report/build_report.py              # results/*.json + report/template{,_ru}.html -> report/report{,_ru}.html
 python research/e10_decayed_fill.py        # E10: decayed fill GRUs (sensor 0, all sensors), stale excess, trust
 python research/e11_age_conformal.py       # E11: split conformal 2x2 (marginal/age bin x scatter/+outages), no training
-python report/build_step2.py               # results/e10,e11 + report/template_step2.html -> report/step2.html
+python report/build_step2.py               # results/e10,e11 + report/template_step2{,_ru}.html -> report/step2{,_ru}.html
 ```
 
 The scripts use `multiprocessing` (up to 32 processes, 48 for E4b) and set the
@@ -227,5 +227,5 @@ results/eN_*.json                             # one file per experiment, committ
 results/models/                               # GRU weight cache (gitignored)
 report/template.html, build_report.py         # report source
 report/report.html                            # built report (Steps 1 to 1c)
-report/template_step2.html, build_step2.py, step2.html   # separate Step 2 page
+report/template_step2{,_ru}.html, build_step2.py, i18n_ru_step2.py, step2{,_ru}.html   # separate Step 2 page, EN and RU
 ```
