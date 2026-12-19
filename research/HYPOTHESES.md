@@ -121,3 +121,29 @@ These analyses were added after seeing results. They do not change the falsifier
 By the registered criteria: H7 is falsified in 2 of 3 seeds. Decayed fill removes 0.70, 0.04 and 0.15 of the stale excess. H7m holds in 3 of 3 seeds: trust at age 9+ is 0.06, 0.05 and -0.00. C1 holds in 2 of 3 seeds (marginal coverage at age 3+ is 0.80, 0.88, 0.83). C2 holds in 3 of 3 seeds (age-conditional coverage at age 3+ is 0.85, 0.96, 0.91; overall coverage 0.88 to 0.91 under both masks). C3 holds in 2 of 3 seeds (0.79, 0.89, 0.84). L1 and L2 are not tested: the final run has not been done.
 
 Not registered, reported as description: the fresh excess is 0.16, 0.76 and 0.61 of the stale excess of the starter GRU. Stale excess minus fresh excess falls by 0.85, 0.08 and 0.28 with decayed fill. Decaying only sensor 0 removes 0.63, 0.11 and 0.07 of the stale excess, so decaying the other sensors does not explain seed 941.
+
+## Final run (2026-12-19): freeze and test protocol
+
+Written before any code read the test partition. Nothing below changes after the test run. The freeze is the commit tagged `freeze-step2`. The test run is `python final/final_step2.py`, run once. It is the only code that reads `test_*` arrays.
+
+Frozen methods. Nothing is retrained. The cached weights are listed with SHA-256 hashes in `final/frozen_models.sha256` and checked before and after the run.
+
+- Decayed fill GRU (the method of H7): all six sensors decayed with their train autocorrelation, scatter training, 12 x 1600, 5 inits per seed (`{seed}_scatter_zero_{init}_decay`).
+- Age-conditional conformal intervals (the diagnostic of C2): alpha 0.1, one quantile per sensor-0 age bin at the origin (0, 1-2, 3+). Each init of each forecaster is calibrated on all dev windows under the scatter mask (seed+30) and outages of length 4 (seed+31) and 16 (seed+32). On dev the two halves were cross-fit; for the test the whole dev split is the calibration set.
+
+Comparison arms on the same test windows: persistence, decayed persistence, the starter GRU (scatter training, ages zeroed), the age-aware GRU (scatter training, age input), the GRU with sensor 0 decayed only (description), and the one-quantile interval with scatter calibration (the baseline interval). The 24-step window Kalman filter is a reference. Under the value mask it is not a lower bound, because there a gap carries information about the value and the filter ignores that.
+
+Test protocol: test partition, masks scatter, block and value with seed+20 (as `starter.py --final`). Mean and scale from train observations. Window ends 23 to n-7, naturally missing targets dropped. Stale windows: sensor-0 age at the origin >= 3 and end >= 24, as on dev. Per seed, mean over 5 inits, min and max over inits. Check: the starter GRU and the age-aware GRU at init 0 must give the same test RMSE as `starter.py --final`. Paired differences get a moving-block bootstrap interval (block 48, 2000 draws) as description; the verdicts use the per-seed rule below.
+
+Registered test predictions. The first four repeat dev results on the later period (scatter and block masks). L1 and L2 are the limits registered in Step 2.
+
+| ID | Prediction | Falsified if |
+|---|---|---|
+| T7 | Decayed fill lowers the stale-window MSE under the test block mask, compared with the starter GRU (on dev it did in 3 of 3 seeds, by 4% to 70% of the excess). | Not lower in 2 of 3 seeds. |
+| T7m | With decayed fill, trust at age 9+ under the test block mask is below 0.15. | Trust at age 9+ >= 0.15 in 2 of 3 seeds. |
+| TC1 | The one-quantile interval with scatter calibration undercovers stale windows under the test block mask. | Coverage at age 3+ >= 0.85 in 2 of 3 seeds. |
+| TC2 | The age-conditional interval with outages in calibration holds coverage on test. | Coverage at age 3+ under the test block mask < 0.85 in 2 of 3 seeds, or overall coverage outside 0.87 to 0.93 under the test scatter or block mask in 2 of 3 seeds. |
+| L1 | Under the value mask, the stale-window MSE gain of the decayed-fill GRU over the starter GRU is at most half its gain under the block mask on the same test period. | Gain ratio > 0.5 in 2 of 3 seeds. If the block gain is not positive in a seed, the ratio is undefined and the seed is untestable. If fewer than 2 seeds are testable, L1 is not testable. |
+| L2 | Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask it stays >= 0.85. | Both parts do not hold in 2 of 3 seeds. |
+
+TC1, TC2 and L2 use the starter GRU, as C1 to C3 did. The same intervals on the decayed-fill GRU are description. Also description, not registered: RMSE of every arm under every mask, the signed error of the forward fill and of the decayed fill on hidden sensor-0 readings at the origin (a value mask hides high readings, so we expect both fills to be too low there), coverage under the value mask for every interval, and a comparison with the team's fill-then-forecast pipeline on the same test windows, from its saved per-window errors.
