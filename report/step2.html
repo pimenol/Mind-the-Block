@@ -103,10 +103,10 @@ section > details { min-width: 0; }
 
 <main>
 <header style="display:grid;gap:14px">
-  <p class="eyebrow">Project 04 · Step 2 · synthetic six-sensor data · dev data only · final test not run</p>
+  <p class="eyebrow">Project 04 · Step 2 · synthetic six-sensor data · dev data only · final test on its own page</p>
   <h1>Step 2: a fix in the input, and intervals that flag old values</h1>
   <p class="lede">Step 1 found that the GRU trusts an old sensor-0 value as much as a fresh one. Step 2 tries two responses. The first puts the age discount into the input. The second does not change the model. It widens the error bars when the value is old.</p>
-  <nav class="toc"><a href="#question">1. Question</a><a href="#methods">2. Methods and claims</a><a href="#fill">3. Decayed fill</a><a href="#intervals">4. Intervals</a><a href="#limits">5. Limits for the final run</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a><a href="step2_ru.html">Русская версия</a></nav>
+  <nav class="toc"><a href="#question">1. Question</a><a href="#methods">2. Methods and claims</a><a href="#fill">3. Decayed fill</a><a href="#intervals">4. Intervals</a><a href="#limits">5. Limits for the final run</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a><a href="final.html">Final test</a><a href="step2_ru.html">Русская версия</a></nav>
 </header>
 
 <div class="tiles">
@@ -153,7 +153,7 @@ section > details { min-width: 0; }
       <tr><td>C1</td><td class="wrap">One quantile, scatter calibration, undercovers stale block windows.</td><td class="wrap">Stale coverage is 0.85 or more in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
       <tr><td>C2</td><td class="wrap">Per-age-bin quantiles with synthetic outages hold coverage on unseen 8-step blocks.</td><td class="wrap">Stale coverage below 0.85, or overall coverage outside 0.87 to 0.93, in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
       <tr><td>C3</td><td class="wrap">Synthetic outages alone, with one quantile, do not fix stale coverage.</td><td class="wrap">Stale coverage is 0.85 or more in 2 of 3 seeds.</td><td><span class="chip ok">Holds</span></td></tr>
-      <tr><td>L1, L2</td><td class="wrap">Under the value mask both responses lose most of their effect (section 5).</td><td class="wrap">See section 5.</td><td><span class="chip mid">Not tested</span></td></tr>
+      <tr><td>L1, L2</td><td class="wrap">Under the value mask both responses lose most of their effect (section 5).</td><td class="wrap">See section 5.</td><td><span class="chip mid">See final test</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -221,10 +221,10 @@ section > details { min-width: 0; }
     <p>The final test hides high readings (the value mask). Then a gap itself says that the value is high. Pulling a held value toward the mean goes the wrong way, and the errors at a given age differ from those on random outages. Two predictions were written before any test data was loaded:</p>
   </div>
   <div class="cards">
-    <div class="card"><span class="id">L1 · decayed fill</span><h3>The gain shrinks by half or more</h3><p>Under the value mask, the stale-window MSE gain of decayed fill over the starter GRU is at most half of its gain under the block mask on the same test period.</p><p class="test">Falsified if the ratio is above 0.5 in 2 of 3 seeds. <span class="chip mid">Not tested</span></p></div>
-    <div class="card"><span class="id">L2 · intervals</span><h3>Coverage breaks</h3><p>Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask on the same test period it stays at 0.85 or more.</p><p class="test">Falsified if both parts do not hold in 2 of 3 seeds. <span class="chip mid">Not tested</span></p></div>
+    <div class="card"><span class="id">L1 · decayed fill</span><h3>The gain shrinks by half or more</h3><p>Under the value mask, the stale-window MSE gain of decayed fill over the starter GRU is at most half of its gain under the block mask on the same test period.</p><p class="test">Falsified if the ratio is above 0.5 in 2 of 3 seeds. <span class="chip ok">Holds on test</span></p></div>
+    <div class="card"><span class="id">L2 · intervals</span><h3>Coverage breaks</h3><p>Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask on the same test period it stays at 0.85 or more.</p><p class="test">Falsified if both parts do not hold in 2 of 3 seeds. <span class="chip no">Rejected on test</span></p></div>
   </div>
-  <p class="note">The methods to freeze are the all-sensor decayed fill and the age-conditional intervals with the outage windows. The final run must also score the scatter and block masks on the test period. Only then can the effect of the later period be separated from the effect of the new mask.</p>
+  <p class="note">The methods to freeze are the all-sensor decayed fill and the age-conditional intervals with the outage windows. The final run must also score the scatter and block masks on the test period. Only then can the effect of the later period be separated from the effect of the new mask. The final run is done: see <a href="final.html">final.html</a>.</p>
 </section>
 
 <section id="conclusion">

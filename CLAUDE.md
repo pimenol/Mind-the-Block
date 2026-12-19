@@ -64,8 +64,9 @@ Step 1 (mechanism) is done, commits "Step 1a" to "Step 1h". Step 1b (why the
 GRU does not learn age discounting, H5 and H6, E6 and E7) is done. Step 1c (a
 small transformer and real Beijing data, T1 to T4, R1, R2, E8 and E9) is done. Step 2
 (decayed fill and age-conditional conformal intervals, H7, H7m, C1 to C3, E10 and
-E11) is done on dev. The limits L1 and L2 for the value mask are registered. The
-freeze and the final evaluation are not started.
+E11) is done on dev. The final test is done: Step 2 was frozen (tag
+`freeze-step2`) and `final/final_step2.py` ran once on 2026-12-19. The test
+must not be run again or used for tuning.
 
 Step 2 results (dev only, branch `step1_hella`):
 
@@ -76,7 +77,24 @@ Step 2 results (dev only, branch `step1_hella`):
 | C1 | One conformal quantile undercovers stale block windows | Holds (2 of 3). Stale coverage 0.80, 0.88, 0.83. |
 | C2 | One quantile per sensor-0 age bin, calibrated with 4- and 16-step outages, holds on 8-step blocks | Holds (3 of 3). Stale coverage 0.85 to 0.96, overall 0.88 to 0.91, widths 1% to 4% larger. |
 | C3 | Synthetic outages alone do not fix it | Holds (2 of 3). |
-| L1, L2 | Under the value mask both lose most of their effect | Registered, final only, not tested. |
+| L1, L2 | Under the value mask both lose most of their effect | Tested once on the final test, see below. |
+
+Final test (test period, scatter, block and value masks, single run):
+
+| ID | Prediction | Verdict |
+|---|---|---|
+| T7 | Decayed fill lowers stale-window MSE under the test block mask | Holds (3 of 3): -5%, -11%, -18%. Removes 37%, 20%, 41% of the stale excess. |
+| T7m | Trust at age 9+ below 0.15 with decayed fill | Holds (3 of 3): 0.07, 0.05, 0.00. |
+| TC1 | One quantile undercovers stale test block windows | Holds (2 of 3): 0.92, 0.80, 0.80. |
+| TC2 | Age-conditional intervals hold coverage on test | Holds. Stale 0.94, 0.86, 0.88. Seed 941 is low overall for every interval (later period). |
+| L1 | Value-mask gain at most half the block gain | Holds (3 of 3). The gain changes sign: decayed fill raises stale MSE by 3%, 11%, 2%, because the held value is already too low and the decay pulls it lower. |
+| L2 | Value-mask age-conditional coverage at 3+ breaks | Rejected (1 of 3): 0.90, 0.82, 0.87. |
+
+Team comparison (`final/compare_gaia.py`, from Gaia's saved per-window test
+errors of fill-then-forecast, branch `step1_gaia`): under the value mask the
+pipeline lowers stale-window MSE in 940 and 941 (-16%, -15%), because its
+filler reads the other sensors. Decayed fill does not. It costs scatter
+accuracy in 942 (+4%).
 
 Step 1 claim (dev only, 3 of 3 seeds): 52% to 90% of the scatter-trained GRU's
 block-minus-scatter MSE gap is model failure, not lost information. The trigger
@@ -145,7 +163,13 @@ python report/build_report.py              # results/*.json + report/template{,_
 python research/e10_decayed_fill.py        # E10: decayed fill GRUs (sensor 0, all sensors), stale excess, trust
 python research/e11_age_conformal.py       # E11: split conformal 2x2 (marginal/age bin x scatter/+outages), no training
 python report/build_step2.py               # results/e10,e11 + report/template_step2{,_ru}.html -> report/step2{,_ru}.html
+python final/final_step2.py --dry          # the final-test code on dev; must give back the E10 numbers
+python final/compare_gaia.py               # pairs with Gaia's saved test errors -> results/final_compare.json
+python report/build_final.py               # results/final_*.json + report/template_final{,_ru}.html -> report/final{,_ru}.html
 ```
+
+`python final/final_step2.py` without `--dry` is the single test run. It is
+done. Do not run it again.
 
 The scripts use `multiprocessing` (up to 32 processes, 48 for E4b) and set the
 BLAS thread variables to 1. If you run on a login node, reduce `procs` in
@@ -228,4 +252,9 @@ results/models/                               # GRU weight cache (gitignored)
 report/template.html, build_report.py         # report source
 report/report.html                            # built report (Steps 1 to 1c)
 report/template_step2{,_ru}.html, build_step2.py, i18n_ru_step2.py, step2{,_ru}.html   # separate Step 2 page, EN and RU
+report/template_final{,_ru}.html, build_final.py, i18n_ru_final.py, final{,_ru}.html   # final test page, EN and RU
+report/charts.py                              # SVG chart helpers shared by build_step2.py and build_final.py
+final/final_step2.py, frozen_models.sha256    # the only code that reads test_* arrays (run once), and the frozen model hashes
+final/compare_gaia.py                         # team comparison from saved per-window errors
+results/final_step2.json, final_errors_*.npz, final_compare.json   # final test results
 ```

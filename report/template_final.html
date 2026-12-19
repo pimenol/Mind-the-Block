@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Stale-Fill Trust: final test</title>
+<meta name="claude:search" content="A research report page on the single frozen final test of a forecasting project with missing sensor readings: a decayed fill input and age-conditional prediction intervals evaluated on a later period under scattered, block and value-dependent masks, compared with a teammate's fill-then-forecast method. Readers scroll through registered predictions with verdicts, bar and dot charts per seed, and per-seed tables. Similar to an experiment results write-up or lab report.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (about 70ch) with wide figures and tables that scroll inside their own box. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --fg: #15181d; --fg2: #4a5160; --muted: #6b7280; --rule: #dde1e8; --grid: #e7eaf0;
+  --accent: #1f5fae; --chip-ok: #e3f1e6; --chip-ok-fg: #1d5b2b; --chip-no: #f8e4e2; --chip-no-fg: #8a2620;
+  --chip-mid: #fbf0d9; --chip-mid-fg: #7a5200;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+main { max-width: 980px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+main > * { min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 650; }
+h2 { font-size: 1.6rem; font-weight: 650; padding-top: 18px; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; font-weight: 650; }
+p { margin: 0; } section { display: grid; gap: 14px; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--fg2); max-width: 66ch; }
+.claim { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.claim strong { color: var(--accent); }
+code { font-family: var(--mono); font-size: .9em; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.tablewrap, .svgwrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--fg2); background: var(--panel); position: sticky; top: 0; }
+td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+td .d { display: block; color: var(--muted); font-size: .78rem; }
+.chip { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
+.chip.ok { background: var(--chip-ok); color: var(--chip-ok-fg); }
+.chip.no { background: var(--chip-no); color: var(--chip-no-fg); }
+.chip.mid { background: var(--chip-mid); color: var(--chip-mid-fg); }
+figure.chart { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-weight: 600; font-size: .92rem; }
+svg { width: 100%; height: auto; display: block; min-width: 380px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .tick { fill: var(--muted); font: 11px var(--mono); }
+svg .axis { fill: var(--fg2); font: 11.5px var(--body); }
+svg .dlabel { fill: var(--fg2); font: 11.5px var(--body); }
+svg .pt { stroke: var(--panel); stroke-width: 2; cursor: default; }
+svg circle.pt:hover, svg rect.pt:hover { stroke: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--fg2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.note { font-size: .88rem; color: var(--muted); max-width: 78ch; }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font: .84rem/1.5 var(--mono); margin: 0; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; border-radius: 4px; z-index: 20; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg .glabel { fill: var(--fg2); font: 12px var(--body); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: .88rem; }
+.toc a { text-decoration: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 4px 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .big { font: 650 1.9rem/1.1 var(--display); color: var(--accent); }
+.tile .lab { font-size: .88rem; color: var(--fg2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 1.05rem; }
+.card .id { font: 600 .78rem/1 var(--mono); color: var(--muted); }
+.card p { font-size: .93rem; }
+.card .test { color: var(--fg2); font-size: .88rem; }
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .93rem; max-width: 78ch; margin: 0; }
+.terms dt { font-weight: 600; } .terms dd { margin: 0; color: var(--fg2); }
+.result { display: grid; gap: 12px; }
+.result h3 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+details { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; }
+details > summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: 10px; }
+details .tablewrap { margin-bottom: 10px; }
+.wtable td, .wtable th { white-space: normal; text-align: left; vertical-align: top; }
+svg .ref { stroke: var(--fg2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+th .d { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+section > details { min-width: 0; }
+.formula { font: 500 1rem/1.4 var(--mono); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; }
+</style>
+
+<main>
+<header style="display:grid;gap:14px">
+  <p class="eyebrow">Project 04 · final test · synthetic six-sensor data · frozen methods · test run once</p>
+  <h1>Final test: where the fix and the intervals stop working</h1>
+  <p class="lede">On dev data, Step 2 chose two responses to stale inputs. The first is a decayed fill: the input pulls an old value toward the training mean. The second is a set of prediction intervals with one quantile per data age. Both were frozen and run once on the test period, under scattered, block and value masks. The value mask hides high readings. No method saw that pattern before.</p>
+  <nav class="toc"><a href="#frozen">1. What was frozen</a><a href="#fix">2. The fix on a later period</a><a href="#value">3. The value mask</a><a href="#intervals">4. Intervals</a><a href="#team">5. Team comparison</a><a href="#conclusion">6. Conclusion</a><a href="#details">Per-seed tables</a><a href="final_ru.html">Русская версия</a></nav>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="big">{{T7_RANGE}}</span><span class="lab">change in stale-window MSE with decayed fill under the test block mask (3 seeds). The fix carries over to a later period.</span></div>
+  <div class="tile"><span class="big">{{L1_RANGE}}</span><span class="lab">the same change under the value mask. If a gap means "the value is high", a pull toward the mean goes the wrong way.</span></div>
+  <div class="tile"><span class="big">{{V_MARG_RANGE}} → {{L2_RANGE}}</span><span class="lab">coverage of 90% intervals on stale value-mask windows: one quantile, then one quantile per age bin</span></div>
+</div>
+
+<section id="frozen">
+  <h2>1. What was frozen and how the test was run</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Step 1 (<a href="report.html">report.html</a>) found the mechanism: the GRU does not discount a held value by its age. Step 2 (<a href="step2.html">step2.html</a>) tested two responses on dev. This page is the single test run of both.</p>
+    <p>The freeze is the commit tagged <code>freeze-step2</code>, written before any code read the test partition. It fixes the methods, the test protocol and six predictions (<code>research/HYPOTHESES.md</code>, section "Final run"). Nothing was retrained. The script <code>final/final_step2.py</code> ran once. All {{N_FROZEN}} frozen model files matched their SHA-256 hashes before and after the run. The starter GRU and the age-aware GRU (init 0) and persistence give the same test RMSE as <code>python starter.py --final</code> in 3 of 3 seeds (largest difference {{STARTER_DIFF}}).</p>
+    <p>Each seed has {{N_WIN}} test windows. Stale windows (sensor 0 is 3 or more steps old at the forecast origin): {{N_ST_S}} per seed under scatter, {{N_ST_B}} under block, {{N_ST_V}} under value. Under block they come from {{OUT_B}} distinct outages per seed, under value from {{OUT_V}}.</p>
+  </div>
+  <dl class="terms">
+    <dt>Masks</dt><dd>Each mask hides 25% of the readings of every sensor. Scatter: single random readings (the training pattern). Block: 8-step outages (the dev pattern). Value: mostly the highest readings of each sensor. This mask is new to every method.</dd>
+    <dt>Decayed fill</dt><dd><code>fill = mean + r(age) · (last − mean)</code>, where r is the autocorrelation of the same sensor on training readings. The GRU is the starter GRU, trained on scatter windows with this fill.</dd>
+    <dt>Age-conditional intervals</dt><dd>Forecast ± a quantile of the absolute error. There is one quantile per sensor-0 age bin (0, 1-2, 3+). It is calibrated on all dev windows under scatter gaps and synthetic outages of 4 and 16 steps.</dd>
+    <dt>Stale-window MSE</dt><dd>Mean squared forecast error on windows where sensor 0 is 3 or more steps old at the origin, in sensor units squared, averaged over 5 inits.</dd>
+  </dl>
+  <div class="tablewrap"><table class="wtable verdicts">
+    <thead><tr><th>ID</th><th>Registered prediction</th><th class="wrap">Falsified if</th><th class="wrap">Test result</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>T7</td><td class="wrap">Decayed fill lowers the stale-window MSE under the test block mask.</td><td class="wrap">Not lower in 2 of 3 seeds.</td><td class="wrap">{{T7_PER}}</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>T7m</td><td class="wrap">With decayed fill, trust at age 9+ is below 0.15 under the test block mask.</td><td class="wrap">0.15 or more in 2 of 3 seeds.</td><td class="wrap">{{T9_DEC}}</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>TC1</td><td class="wrap">One quantile with scatter calibration undercovers stale test block windows.</td><td class="wrap">Coverage at age 3+ is 0.85 or more in 2 of 3 seeds.</td><td class="wrap">{{TC1}}</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>TC2</td><td class="wrap">Age-conditional intervals hold coverage on test.</td><td class="wrap">Coverage at age 3+ below 0.85, or overall coverage outside 0.87 to 0.93, in 2 of 3 seeds.</td><td class="wrap">3+: {{TC2_ST}}</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>L1</td><td class="wrap">Under the value mask, the stale-window gain of decayed fill is at most half its gain under the block mask.</td><td class="wrap">Gain ratio above 0.5 in 2 of 3 seeds.</td><td class="wrap">ratio {{L1_RATIO}}</td><td><span class="chip ok">Holds</span></td></tr>
+      <tr><td>L2</td><td class="wrap">Under the value mask, age-conditional coverage at age 3+ falls below 0.85, while under the block mask it stays at 0.85 or more.</td><td class="wrap">Both parts do not hold in 2 of 3 seeds.</td><td class="wrap">value 3+: {{L2_V}}</td><td><span class="chip no">Rejected</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fix">
+  <h2>2. The fix on a later period (scatter and block masks)</h2>
+  <div class="result">
+    <h3>T7: decayed fill lowers the stale-window error in 3 of 3 seeds <span class="chip ok">Holds</span></h3>
+    <p class="prose">Under the test block mask, decayed fill changes the stale-window MSE of the starter GRU by {{T7_PER}}. It is lower in {{T7_HITS}} of 3 seeds. It removes this share of the stale error above the Kalman filter: {{REM_TEST}}. On dev the shares were {{REM_DEV}}. So the fix carries over to a later period, but it still never removes most of the stale error (the H7 bar of 50% fails again).</p>
+    {{CHANGE_CHART}}
+    <p class="prose">As on dev, decayed persistence, a rule with no training, has a lower MSE than the starter GRU under the test block mask in {{DP_WINS}} of 3 seeds. Under the value mask it is worse in {{DP_LOSE_V}} of 3 (table in section 5).</p>
+  </div>
+  <div class="result">
+    <h3>T7m: trust still falls with age on the test period <span class="chip ok">Holds</span></h3>
+    <p class="prose">Under the test block mask, trust at age 9+ is {{T9_DEC}} with decayed fill. The starter GRU has {{T9_GRU}}, and the Kalman filter {{T9_KF}}.</p>
+    {{TRUST_CHART}}
+  </div>
+</section>
+
+<section id="value">
+  <h2>3. The value mask: where the fix stops working</h2>
+  <div class="result">
+    <h3>L1: under the value mask, decayed fill makes stale windows worse <span class="chip ok">Holds</span></h3>
+    <p class="prose">Under the value mask, decayed fill changes the stale-window MSE by {{L1_PER}}. It is higher in every seed. So the gain ratio (value-mask gain divided by block-mask gain) is negative: {{L1_RATIO}}. The registered limit said the gain would at least halve. The gain did more than halve: it changed sign.</p>
+    <p class="prose">The reason is in the input. The value mask hides high readings, so the last reading before a gap is lower than the hidden one. On stale windows forward fill is already too low: {{FB_FWD_V}} (sensor units). The decay pulls the held value toward the training mean, which is lower again: {{FB_DEC_V}}. Under the block mask, gaps do not depend on the value, and the decay moves the error toward zero: {{FB_FWD_B}} with forward fill, {{FB_DEC_B}} with decayed fill.</p>
+    {{FILL_CHART}}
+    <p class="prose">Over all value-mask windows the effect is small, because few windows are stale: decayed fill changes RMSE by {{V_RMSE}}.</p>
+    <p class="note">Under the value mask, a gap tells the forecaster that the value is high. The Kalman filter ignores that, so under this mask it is not the best possible forecast. We therefore do not split value-mask error into "lost information" and "model failure".</p>
+  </div>
+</section>
+
+<section id="intervals">
+  <h2>4. Age-conditional intervals on the test period</h2>
+  <div class="result">
+    <h3>TC1: one quantile undercovers stale block windows in 2 of 3 seeds <span class="chip ok">Holds</span></h3>
+    <p class="prose">One quantile with scatter calibration covers stale test block windows at {{TC1}}. That is below 0.85 in {{TC1_HITS}} of 3 seeds, as on dev.</p>
+  </div>
+  <div class="result">
+    <h3>TC2: per-age-bin intervals keep stale coverage <span class="chip ok">Holds</span></h3>
+    <p class="prose">With one quantile per age bin and synthetic outages in calibration, stale block coverage is {{TC2_ST}}. It is 0.85 or more in 3 of 3 seeds. Overall coverage is {{TC2_ALL_S}} under scatter and {{TC2_ALL_B}} under block. Seed 941 is below 0.87, but there every interval is low: {{ALL_941}} overall under scatter and block, the one-quantile interval included. The cause is the later period, not the mask: in that seed the test errors are larger than the dev errors (scatter RMSE of the starter GRU {{R941}}; in the other seeds {{R_OTHERS}}). Calibration on one period does not guarantee coverage on the next.</p>
+    {{COVER_CHART}}
+  </div>
+  <div class="result">
+    <h3>L2: the intervals carry over to the value mask in 2 of 3 seeds <span class="chip no">Rejected</span></h3>
+    <p class="prose">We predicted that age-conditional coverage at age 3+ would break under the value mask. It is {{L2_V}}. It falls below 0.85 only in {{L2_HITS}} of 3 seeds, so L2 is rejected: the intervals carry over better than we predicted. The one-quantile interval covers {{V_MARG}}, so the age bins raise stale coverage under the value mask in {{V_IMPROVE}} of 3 seeds. The cost: the stale-bin interval is {{W_V}} wider under the value mask. Over all windows the width changes by {{W_ALL}}.</p>
+    <p class="note">The intervals only measure how large the errors are, not their sign. Under the value mask the stale errors are biased (section 3), but their size stays close to what the synthetic outages showed in calibration.</p>
+  </div>
+</section>
+
+<section id="team">
+  <h2>5. Team comparison: decayed fill and fill-then-forecast</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Gaia tested a different response, fill-then-forecast. A second GRU (the filler) guesses each missing reading from all sensors up to that step. The starter GRU then forecasts from the filled input. Its budget is 300 updates for the filler and 300 for the forecaster. It was frozen and run once on the same test windows (branch <code>step1_gaia</code>). Its starter-GRU errors equal ours window by window (largest relative difference {{PAIR_DIFF}}). So the per-window errors can be paired.</p>
+    <p>The baseline is the age-aware starter GRU. The brackets are paired moving-block bootstrap intervals (blocks of 48 windows, 2000 draws), as a description only. Neither method is tuned against the other.</p>
+  </div>
+  {{TEAM_STALE}}
+  <ul class="prose">
+    <li><b>Block mask, stale windows.</b> Decayed fill: {{TM_DEC_B}}. Fill-then-forecast: {{TM_PIPE_B}}. Mixed-mask training: {{TM_MIX_B}}.</li>
+    <li><b>Value mask, stale windows.</b> Decayed fill: {{TM_DEC_V}}. Fill-then-forecast: {{TM_PIPE_V}}.</li>
+    <li><b>Why they differ under the value mask.</b> The filler reads the other sensors at the same step. In {{G_LESS}} of 3 seeds its guesses for hidden sensor-0 readings are less biased low than forward fill. This is Gaia's measure over all hidden readings: forward fill {{G_FWD_V}}, filler {{G_FIL_V}}. The decayed fill only uses the sensor's own past and the training mean, so it cannot see that a reading is high.</li>
+    <li><b>Cost on scattered gaps (all windows).</b> Fill-then-forecast: {{TM_PIPE_S}}. Decayed fill: {{TM_DEC_S}}.</li>
+  </ul>
+  {{TEAM_ALL}}
+  <p class="prose">Neither method is better everywhere. Decayed fill is cheap and safe when gaps are random: it costs nothing on scattered gaps and helps stale block windows in 3 of 3 seeds. But it goes the wrong way when the gap depends on the value. Fill-then-forecast uses the other sensors. So under the value mask it helps stale windows in 2 of 3 seeds, but in one seed it costs accuracy on scattered gaps.</p>
+</section>
+
+<section id="conclusion">
+  <h2>6. Conclusion and where it stops applying</h2>
+  <div class="claim">
+    <p><strong>Mechanism:</strong> the scatter-trained GRU does not discount a held value by its age (Step 1, dev). On the test block mask its trust at age 9+ is still {{T9_GRU}}.</p>
+    <p><strong>Fix:</strong> decayed fill puts the discount into the input. On a later period with random outages it lowers the stale-window error in 3 of 3 seeds, but it removes only {{REM_TEST}} of the stale error above the Kalman filter.</p>
+    <p><strong>Diagnostic:</strong> intervals with one quantile per data age keep stale coverage at 0.85 or more on test block masks (3 of 3 seeds) and on the unseen value mask (2 of 3), at a small cost in width.</p>
+  </div>
+  <h3>Where the conclusions stop applying</h3>
+  <ul class="prose">
+    <li><b>Gaps that depend on the value.</b> Decayed fill assumes a gap says nothing about the value. Under the value mask it makes stale windows worse in 3 of 3 seeds. A fill that reads the other sensors (fill-then-forecast) does better there.</li>
+    <li><b>A new period.</b> Interval coverage depends on calibration errors looking like test errors. In seed 941 every interval is low overall on the test period.</li>
+    <li><b>Error that does not depend on age.</b> In 2 of 3 seeds much of the GRU's stale-window error is also present on fresh windows (Step 2). A different fill cannot remove it.</li>
+    <li><b>Small evidence base.</b> There are 3 data seeds and one synthetic generator. The stale windows of a seed come from only {{OUT_B}} distinct outages (block mask). The fix was not tested on the real Beijing data of Step 1c.</li>
+    <li><b>Only after the fact.</b> The test cannot be run again. A combination of the two fills, with the age discount and the other sensors together, would need a new test set.</li>
+  </ul>
+</section>
+
+<section id="details">
+  <h2>Per-seed tables</h2>
+  <details open><summary>Forecast error on the test period (RMSE in sensor units; stale MSE in squared units; mean over 5 inits)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Arm</th><th>RMSE scatter</th><th>RMSE block</th><th>RMSE value</th><th>Stale MSE block</th><th>Stale MSE value</th><th>Trust 9+, block</th></tr></thead>
+      <tbody>{{RMSE_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Stale: sensor-0 age 3 or more at the origin. Trust is the forecast change per unit change of the last real sensor-0 reading. It is not measured for persistence. For the Kalman filter the trust column is its sensitivity.</p>
+  </details>
+  <details><summary>Coverage and width of 90% intervals on the test period (mean over 5 inits)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Forecaster, interval</th><th>Cov. scatter</th><th>Cov. block</th><th>Cov. value</th><th>Block, 3+</th><th>Value, 3+</th><th>Width 3+, block</th><th>Width 3+, value</th><th>Value, other sensor stale</th></tr></thead>
+      <tbody>{{COVER_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Width: full interval width in sensor units. "Other sensor stale": windows where sensor 0 is fresh and another sensor is 3 or more steps old.</p>
+  </details>
+  <details><summary>Team comparison: MSE and change against the age-aware starter GRU (paired block bootstrap, 95%)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Mask</th><th>Method</th><th>MSE</th><th>Change</th><th>Stale MSE</th><th>Change, stale</th></tr></thead>
+      <tbody>{{TEAM_ROWS}}</tbody>
+    </table></div>
+  </details>
+  <details><summary>Exposure and fill error on stale windows</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Seed</th><th>Mask</th><th>Windows</th><th>Stale</th><th>Stale share</th><th>Distinct outages</th><th>Sensor-0 readings per window</th><th>Forward fill error</th><th>Decayed fill error</th><th>Forward fill MSE</th><th>Decayed fill MSE</th></tr></thead>
+      <tbody>{{EXPO_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Fill error: the held sensor-0 value at the origin minus the reading the mask hid, on stale windows where that reading exists (sensor units).</p>
+  </details>
+  <details><summary>Reproduce</summary>
+<pre>P=python   # Python 3, NumPy; run from the repository root
+$P final/final_step2.py --dry   # the same code on dev; must give back the E10 numbers
+$P final/final_step2.py         # the single test run (done once; do not run it again to tune)
+$P final/compare_gaia.py        # pairs with Gaia's saved per-window test errors
+$P report/build_final.py</pre>
+    <p class="note">The build script writes <code>report/final.html</code> (English) and <code>report/final_ru.html</code> (Russian).</p></details>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip');
+    tip.hidden = false;
+    var x = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  });
+})();
+</script>

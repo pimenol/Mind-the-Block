@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Stale-Fill Trust: финальный тест</title>
+<meta name="claude:search" content="Страница исследовательского отчёта о единственном замороженном финальном тесте проекта прогноза с пропущенными показаниями сенсоров: затухающее заполнение входа и интервалы прогноза с учётом возраста данных на более позднем периоде с масками scatter, block и value, плюс сравнение с методом fill-then-forecast. Читатель видит зарегистрированные предсказания с вердиктами, графики по сидам и таблицы.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (about 70ch) with wide figures and tables that scroll inside their own box. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --fg: #15181d; --fg2: #4a5160; --muted: #6b7280; --rule: #dde1e8; --grid: #e7eaf0;
+  --accent: #1f5fae; --chip-ok: #e3f1e6; --chip-ok-fg: #1d5b2b; --chip-no: #f8e4e2; --chip-no-fg: #8a2620;
+  --chip-mid: #fbf0d9; --chip-mid-fg: #7a5200;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef2; --fg2: #b9bfcb; --muted: #8e95a3; --rule: #2c313a; --grid: #262a32;
+  --accent: #6aa5ee; --chip-ok: #1b3322; --chip-ok-fg: #9fd8ad; --chip-no: #3a1f1d; --chip-no-fg: #f0a59e;
+  --chip-mid: #352a12; --chip-mid-fg: #f0c97a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+main { max-width: 980px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+main > * { min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 650; }
+h2 { font-size: 1.6rem; font-weight: 650; padding-top: 18px; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; font-weight: 650; }
+p { margin: 0; } section { display: grid; gap: 14px; }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--fg2); max-width: 66ch; }
+.claim { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.claim strong { color: var(--accent); }
+code { font-family: var(--mono); font-size: .9em; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.tablewrap, .svgwrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--fg2); background: var(--panel); position: sticky; top: 0; }
+td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+td .d { display: block; color: var(--muted); font-size: .78rem; }
+.chip { display: inline-block; font: 600 .72rem/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; }
+.chip.ok { background: var(--chip-ok); color: var(--chip-ok-fg); }
+.chip.no { background: var(--chip-no); color: var(--chip-no-fg); }
+.chip.mid { background: var(--chip-mid); color: var(--chip-mid-fg); }
+figure.chart { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+figcaption { font-weight: 600; font-size: .92rem; }
+svg { width: 100%; height: auto; display: block; min-width: 380px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .tick { fill: var(--muted); font: 11px var(--mono); }
+svg .axis { fill: var(--fg2); font: 11.5px var(--body); }
+svg .dlabel { fill: var(--fg2); font: 11.5px var(--body); }
+svg .pt { stroke: var(--panel); stroke-width: 2; cursor: default; }
+svg circle.pt:hover, svg rect.pt:hover { stroke: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .82rem; color: var(--fg2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.note { font-size: .88rem; color: var(--muted); max-width: 78ch; }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font: .84rem/1.5 var(--mono); margin: 0; }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; border-radius: 4px; z-index: 20; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+svg .glabel { fill: var(--fg2); font: 12px var(--body); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: .88rem; }
+.toc a { text-decoration: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 4px 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .big { font: 650 1.9rem/1.1 var(--display); color: var(--accent); }
+.tile .lab { font-size: .88rem; color: var(--fg2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 1.05rem; }
+.card .id { font: 600 .78rem/1 var(--mono); color: var(--muted); }
+.card p { font-size: .93rem; }
+.card .test { color: var(--fg2); font-size: .88rem; }
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .93rem; max-width: 78ch; margin: 0; }
+.terms dt { font-weight: 600; } .terms dd { margin: 0; color: var(--fg2); }
+.result { display: grid; gap: 12px; }
+.result h3 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+details { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; }
+details > summary { cursor: pointer; font-weight: 600; }
+details[open] > summary { margin-bottom: 10px; }
+details .tablewrap { margin-bottom: 10px; }
+.wtable td, .wtable th { white-space: normal; text-align: left; vertical-align: top; }
+svg .ref { stroke: var(--fg2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+th .d { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+section > details { min-width: 0; }
+.formula { font: 500 1rem/1.4 var(--mono); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; }
+</style>
+
+<main>
+<header style="display:grid;gap:14px">
+  <p class="eyebrow">Проект 04 · финальный тест · синтетические данные, 6 сенсоров · методы заморожены · тест запущен один раз</p>
+  <h1>Финальный тест: где исправление и интервалы перестают работать</h1>
+  <p class="lede">На dev-данных шаг 2 выбрал два ответа на старые значения во входе. Первый — затухающее заполнение: вход тянет старое значение к обучающему среднему. Второй — интервалы прогноза с отдельным квантилем на каждый возраст данных. Оба ответа заморожены и один раз запущены на тестовом периоде с масками scatter, block и value. Маска value скрывает высокие показания. Такой картины пропусков не видел ни один метод.</p>
+  <nav class="toc"><a href="#frozen">1. Что заморожено</a><a href="#fix">2. Исправление на новом периоде</a><a href="#value">3. Маска value</a><a href="#intervals">4. Интервалы</a><a href="#team">5. Сравнение в команде</a><a href="#conclusion">6. Вывод</a><a href="#details">Таблицы по сидам</a><a href="final.html">English version</a></nav>
+</header>
+
+<div class="tiles">
+  <div class="tile"><span class="big">{{T7_RANGE}}</span><span class="lab">изменение MSE на старых окнах с затухающим заполнением при тестовой маске block (3 сида). Исправление переносится на более поздний период.</span></div>
+  <div class="tile"><span class="big">{{L1_RANGE}}</span><span class="lab">то же изменение при маске value. Если пропуск означает «значение высокое», притяжение к среднему тянет не туда.</span></div>
+  <div class="tile"><span class="big">{{V_MARG_RANGE}} → {{L2_RANGE}}</span><span class="lab">покрытие 90% интервалов на старых окнах при маске value: один квантиль, затем отдельный квантиль на каждый интервал возраста</span></div>
+</div>
+
+<section id="frozen">
+  <h2>1. Что заморожено и как прошёл тест</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Шаг 1 (<a href="report_ru.html">report_ru.html</a>) нашёл механизм: GRU не уменьшает вес удерживаемого значения с его возрастом. Шаг 2 (<a href="step2_ru.html">step2_ru.html</a>) проверил два ответа на dev. Эта страница — единственный тестовый запуск обоих ответов.</p>
+    <p>Заморозка — коммит с тегом <code>freeze-step2</code>. Он записан до того, как любой код прочитал тестовую часть данных. В нём зафиксированы методы, протокол теста и шесть предсказаний (<code>research/HYPOTHESES.md</code>, раздел «Final run»). Ничего не переобучалось. Скрипт <code>final/final_step2.py</code> запущен один раз. Все {{N_FROZEN}} замороженных файлов моделей совпали со своими хешами SHA-256 до и после запуска. Исходная GRU, GRU с возрастом (инициализация 0) и persistence дают тот же тестовый RMSE, что <code>python starter.py --final</code>, в 3 из 3 сидов (наибольшая разница {{STARTER_DIFF}}).</p>
+    <p>Число тестовых окон на сид — {{N_WIN}}. Старые окна (сенсору 0 в точке прогноза 3 шага и больше) на сид: при scatter — {{N_ST_S}}, при block — {{N_ST_B}}, при value — {{N_ST_V}}. Число разных пропусков за ними на сид: при block — {{OUT_B}}, при value — {{OUT_V}}.</p>
+  </div>
+  <dl class="terms">
+    <dt>Маски</dt><dd>Каждая маска скрывает 25% показаний каждого сенсора. Scatter: отдельные случайные показания (картина обучения). Block: пропуски по 8 шагов (картина dev). Value: в основном самые высокие показания каждого сенсора. Эта маска нова для всех методов.</dd>
+    <dt>Затухающее заполнение</dt><dd><code>fill = mean + r(age) · (last − mean)</code>, где r — автокорреляция того же сенсора на обучающих показаниях. Модель — исходная GRU, обученная на окнах scatter с таким заполнением.</dd>
+    <dt>Интервалы с учётом возраста</dt><dd>Прогноз ± квантиль абсолютной ошибки, отдельный для каждого интервала возраста сенсора 0 (0, 1-2, 3+). Калибровка — все dev-окна с пропусками scatter и синтетическими пропусками по 4 и 16 шагов.</dd>
+    <dt>MSE старых окон</dt><dd>Средняя квадратичная ошибка прогноза на окнах, где сенсору 0 в точке прогноза 3 шага и больше. Единицы сенсора в квадрате, среднее по 5 инициализациям.</dd>
+  </dl>
+  <div class="tablewrap"><table class="wtable verdicts">
+    <thead><tr><th>ID</th><th>Зарегистрированное предсказание</th><th class="wrap">Опровергается, если</th><th class="wrap">Результат теста</th><th>Вердикт</th></tr></thead>
+    <tbody>
+      <tr><td>T7</td><td class="wrap">Затухающее заполнение снижает MSE старых окон при тестовой маске block.</td><td class="wrap">Не ниже в 2 из 3 сидов.</td><td class="wrap">{{T7_PER}}</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>T7m</td><td class="wrap">С затухающим заполнением доверие при возрасте 9+ ниже 0.15 при тестовой маске block.</td><td class="wrap">0.15 или больше в 2 из 3 сидов.</td><td class="wrap">{{T9_DEC}}</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>TC1</td><td class="wrap">Один квантиль с калибровкой scatter недопокрывает старые тестовые окна block.</td><td class="wrap">Покрытие при возрасте 3+ равно 0.85 или больше в 2 из 3 сидов.</td><td class="wrap">{{TC1}}</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>TC2</td><td class="wrap">Интервалы с учётом возраста держат покрытие на тесте.</td><td class="wrap">Покрытие при возрасте 3+ ниже 0.85 или общее покрытие вне 0.87–0.93 в 2 из 3 сидов.</td><td class="wrap">3+: {{TC2_ST}}</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>L1</td><td class="wrap">При маске value выигрыш затухающего заполнения на старых окнах не больше половины его выигрыша при маске block.</td><td class="wrap">Отношение выигрышей больше 0.5 в 2 из 3 сидов.</td><td class="wrap">отношение {{L1_RATIO}}</td><td><span class="chip ok">Подтверждена</span></td></tr>
+      <tr><td>L2</td><td class="wrap">При маске value покрытие с учётом возраста при возрасте 3+ падает ниже 0.85, а при маске block остаётся 0.85 или выше.</td><td class="wrap">Обе части не выполняются в 2 из 3 сидов.</td><td class="wrap">value, 3+: {{L2_V}}</td><td><span class="chip no">Отвергнута</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="fix">
+  <h2>2. Исправление на более позднем периоде (маски scatter и block)</h2>
+  <div class="result">
+    <h3>T7: затухающее заполнение снижает ошибку на старых окнах в 3 из 3 сидов <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">При тестовой маске block затухающее заполнение меняет MSE старых окон исходной GRU так: {{T7_PER}}. Ошибка ниже в {{T7_HITS}} из 3 сидов. Доля убранной ошибки старых окон сверх фильтра Калмана: {{REM_TEST}}. На dev доли были такими: {{REM_DEV}}. Значит, исправление переносится на более поздний период, но по-прежнему не убирает большую часть ошибки старых окон (порог H7 в 50% снова не пройден).</p>
+    {{CHANGE_CHART}}
+    <p class="prose">Как и на dev, затухающий persistence — правило без обучения — даёт меньший MSE, чем исходная GRU, при тестовой маске block в {{DP_WINS}} из 3 сидов. При маске value он хуже в {{DP_LOSE_V}} из 3 (таблица в разделе 5).</p>
+  </div>
+  <div class="result">
+    <h3>T7m: на тестовом периоде доверие по-прежнему падает с возрастом <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">При тестовой маске block доверие при возрасте 9+ с затухающим заполнением равно {{T9_DEC}}. У исходной GRU: {{T9_GRU}}. У фильтра Калмана: {{T9_KF}}.</p>
+    {{TRUST_CHART}}
+  </div>
+</section>
+
+<section id="value">
+  <h2>3. Маска value: где исправление перестаёт работать</h2>
+  <div class="result">
+    <h3>L1: при маске value затухающее заполнение ухудшает старые окна <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">При маске value затухающее заполнение меняет MSE старых окон так: {{L1_PER}}. Ошибка выше в каждом сиде. Поэтому отношение выигрышей (выигрыш при value, делённый на выигрыш при block) отрицательно: {{L1_RATIO}}. Зарегистрированный предел говорил, что выигрыш уменьшится хотя бы вдвое. Он уменьшился сильнее: сменил знак.</p>
+    <p class="prose">Причина во входе. Маска value скрывает высокие показания, поэтому последнее показание перед пропуском ниже скрытого. На старых окнах forward fill уже занижает значение: {{FB_FWD_V}} (единицы сенсора). Затухание тянет удерживаемое значение к обучающему среднему, которое ещё ниже: {{FB_DEC_V}}. При маске block пропуски не зависят от значения, и затухание приближает ошибку к нулю: с forward fill {{FB_FWD_B}}, с затухающим заполнением {{FB_DEC_B}}.</p>
+    {{FILL_CHART}}
+    <p class="prose">На всех окнах маски value эффект мал, потому что старых окон немного: затухающее заполнение меняет RMSE так: {{V_RMSE}}.</p>
+    <p class="note">При маске value пропуск сообщает прогнозу, что значение высокое. Фильтр Калмана это не учитывает, поэтому при этой маске он не лучший возможный прогноз. Поэтому при маске value мы не делим ошибку на «потерянную информацию» и «сбой модели».</p>
+  </div>
+</section>
+
+<section id="intervals">
+  <h2>4. Интервалы с учётом возраста на тестовом периоде</h2>
+  <div class="result">
+    <h3>TC1: один квантиль недопокрывает старые окна block в 2 из 3 сидов <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">Один квантиль с калибровкой scatter покрывает старые тестовые окна block так: {{TC1}}. Это ниже 0.85 в {{TC1_HITS}} из 3 сидов, как и на dev.</p>
+  </div>
+  <div class="result">
+    <h3>TC2: интервалы по возрасту держат покрытие старых окон <span class="chip ok">Подтверждена</span></h3>
+    <p class="prose">С отдельным квантилем на каждый интервал возраста и синтетическими пропусками в калибровке покрытие старых окон block равно {{TC2_ST}}. Это 0.85 или больше в 3 из 3 сидов. Общее покрытие: {{TC2_ALL_S}} при scatter и {{TC2_ALL_B}} при block. Сид 941 ниже 0.87, но там низкое покрытие у всех интервалов, включая один квантиль: общее покрытие при scatter и block {{ALL_941}}. Причина — более поздний период, а не маска: в этом сиде тестовые ошибки больше ошибок на dev (RMSE исходной GRU при scatter: {{R941}}; в других сидах {{R_OTHERS}}). Калибровка на одном периоде не гарантирует покрытие на следующем.</p>
+    {{COVER_CHART}}
+  </div>
+  <div class="result">
+    <h3>L2: интервалы переносятся на маску value в 2 из 3 сидов <span class="chip no">Отвергнута</span></h3>
+    <p class="prose">Мы предсказали, что при маске value покрытие с учётом возраста при возрасте 3+ сломается. Оно равно {{L2_V}}. Ниже 0.85 оно только в {{L2_HITS}} из 3 сидов, поэтому L2 отвергнута: интервалы переносятся лучше, чем мы ожидали. Один квантиль покрывает {{V_MARG}}, так что интервалы возраста поднимают покрытие старых окон при маске value в {{V_IMPROVE}} из 3 сидов. Цена: интервал для старых окон при маске value шире на величину {{W_V}}. На всех окнах ширина меняется на величину {{W_ALL}}.</p>
+    <p class="note">Интервалы измеряют только размер ошибок, а не их знак. При маске value ошибки старых окон смещены (раздел 3), но их размер остаётся близким к тому, что синтетические пропуски показали в калибровке.</p>
+  </div>
+</section>
+
+<section id="team">
+  <h2>5. Сравнение в команде: затухающее заполнение и fill-then-forecast</h2>
+  <div class="prose" style="display:grid;gap:12px">
+    <p>Gaia проверила другой ответ — fill-then-forecast. Вторая GRU (filler) угадывает каждое пропущенное показание по всем сенсорам до этого шага. Затем исходная GRU прогнозирует по заполненному входу. Бюджет: 300 обновлений на filler и 300 на прогноз. Метод заморожен и один раз запущен на тех же тестовых окнах (ветка <code>step1_gaia</code>). Его ошибки исходной GRU совпадают с нашими окно в окно (наибольшая относительная разница {{PAIR_DIFF}}). Поэтому ошибки по окнам можно сравнивать попарно.</p>
+    <p>База сравнения — исходная GRU со входом возраста. В скобках — парные интервалы блочного бутстрепа (блоки по 48 окон, 2000 повторов), только как описание. Ни один метод не настраивался по другому.</p>
+  </div>
+  {{TEAM_STALE}}
+  <ul class="prose">
+    <li><b>Маска block, старые окна.</b> Затухающее заполнение: {{TM_DEC_B}}. Fill-then-forecast: {{TM_PIPE_B}}. Обучение на смешанной маске: {{TM_MIX_B}}.</li>
+    <li><b>Маска value, старые окна.</b> Затухающее заполнение: {{TM_DEC_V}}. Fill-then-forecast: {{TM_PIPE_V}}.</li>
+    <li><b>Почему при маске value они расходятся.</b> Filler читает другие сенсоры на том же шаге. В {{G_LESS}} из 3 сидов его догадки для скрытых показаний сенсора 0 занижены меньше, чем у forward fill. Это мера из работы Gaia по всем скрытым показаниям: forward fill {{G_FWD_V}}, filler {{G_FIL_V}}. Затухающее заполнение использует только прошлое самого сенсора и обучающее среднее, поэтому не может увидеть, что показание высокое.</li>
+    <li><b>Цена на пропусках scatter (все окна).</b> Fill-then-forecast: {{TM_PIPE_S}}. Затухающее заполнение: {{TM_DEC_S}}.</li>
+  </ul>
+  {{TEAM_ALL}}
+  <p class="prose">Ни один метод не лучше везде. Затухающее заполнение дёшево и безопасно, когда пропуски случайны: на пропусках scatter оно ничего не стоит, а на старых окнах block помогает в 3 из 3 сидов. Но оно тянет не туда, когда пропуск зависит от значения. Fill-then-forecast использует другие сенсоры. Поэтому при маске value он помогает на старых окнах в 2 из 3 сидов, но в одном сиде ухудшает точность на пропусках scatter.</p>
+</section>
+
+<section id="conclusion">
+  <h2>6. Вывод и где он перестаёт работать</h2>
+  <div class="claim">
+    <p><strong>Механизм:</strong> GRU, обученная на scatter, не уменьшает вес удерживаемого значения с его возрастом (шаг 1, dev). При тестовой маске block её доверие при возрасте 9+ всё ещё {{T9_GRU}}.</p>
+    <p><strong>Исправление:</strong> затухающее заполнение переносит поправку на возраст во вход. На более позднем периоде со случайными пропусками оно снижает ошибку старых окон в 3 из 3 сидов, но убирает только такую долю ошибки старых окон сверх фильтра Калмана: {{REM_TEST}}.</p>
+    <p><strong>Диагностика:</strong> интервалы с отдельным квантилем на каждый возраст данных держат покрытие старых окон на уровне 0.85 или выше при тестовой маске block (3 из 3 сидов) и при новой маске value (2 из 3), при небольшой цене в ширине.</p>
+  </div>
+  <h3>Где выводы перестают работать</h3>
+  <ul class="prose">
+    <li><b>Пропуски, которые зависят от значения.</b> Затухающее заполнение предполагает, что пропуск ничего не говорит о значении. При маске value оно ухудшает старые окна в 3 из 3 сидов. Заполнение, которое читает другие сенсоры (fill-then-forecast), там работает лучше.</li>
+    <li><b>Новый период.</b> Покрытие интервалов держится, только пока ошибки калибровки похожи на тестовые. В сиде 941 у всех интервалов низкое общее покрытие на тестовом периоде.</li>
+    <li><b>Ошибка, которая не зависит от возраста.</b> В 2 из 3 сидов большая часть ошибки GRU на старых окнах есть и на свежих окнах (шаг 2). Другое заполнение её не уберёт.</li>
+    <li><b>Мало данных.</b> Всего 3 сида данных и один синтетический генератор. Старые окна сида опираются только на столько разных пропусков (маска block): {{OUT_B}}. Исправление не проверялось на реальных данных Пекина из шага 1c.</li>
+    <li><b>Только задним числом.</b> Тест нельзя запустить снова. Сочетание двух заполнений (поправка на возраст вместе с другими сенсорами) потребует нового тестового набора.</li>
+  </ul>
+</section>
+
+<section id="details">
+  <h2>Таблицы по сидам</h2>
+  <details open><summary>Ошибка прогноза на тестовом периоде (RMSE в единицах сенсора; MSE старых окон в квадратах единиц; среднее по 5 инициализациям)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Вариант</th><th>RMSE scatter</th><th>RMSE block</th><th>RMSE value</th><th>MSE старых окон, block</th><th>MSE старых окон, value</th><th>Доверие 9+, block</th></tr></thead>
+      <tbody>{{RMSE_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Старые окна: сенсору 0 в точке прогноза 3 шага и больше. Доверие — изменение прогноза на единицу изменения последнего настоящего показания сенсора 0. Для persistence оно не измерялось. Для фильтра Калмана в столбце доверия стоит его чувствительность.</p>
+  </details>
+  <details><summary>Покрытие и ширина 90% интервалов на тестовом периоде (среднее по 5 инициализациям)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Модель, интервал</th><th>Покр. scatter</th><th>Покр. block</th><th>Покр. value</th><th>Block, 3+</th><th>Value, 3+</th><th>Ширина 3+, block</th><th>Ширина 3+, value</th><th>Value, другой сенсор старый</th></tr></thead>
+      <tbody>{{COVER_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Ширина: полная ширина интервала в единицах сенсора. «Другой сенсор старый»: окна, где сенсор 0 свежий, а другой сенсор старше 3 шагов или равен 3.</p>
+  </details>
+  <details><summary>Сравнение в команде: MSE и изменение относительно исходной GRU со входом возраста (парный блочный бутстреп, 95%)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Маска</th><th>Метод</th><th>MSE</th><th>Изменение</th><th>MSE старых окон</th><th>Изменение, старые</th></tr></thead>
+      <tbody>{{TEAM_ROWS}}</tbody>
+    </table></div>
+  </details>
+  <details><summary>Охват и ошибка заполнения на старых окнах</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Сид</th><th>Маска</th><th>Окон</th><th>Старых</th><th>Доля старых</th><th>Разных пропусков</th><th>Показаний сенсора 0 на окно</th><th>Ошибка forward fill</th><th>Ошибка затухающего заполнения</th><th>MSE forward fill</th><th>MSE затухающего заполнения</th></tr></thead>
+      <tbody>{{EXPO_ROWS}}</tbody>
+    </table></div>
+    <p class="note">Ошибка заполнения: удерживаемое значение сенсора 0 в точке прогноза минус показание, которое скрыла маска, на старых окнах, где это показание есть (единицы сенсора).</p>
+  </details>
+  <details><summary>Воспроизведение</summary>
+<pre>P=python   # Python 3, NumPy; запуск из корня репозитория
+$P final/final_step2.py --dry   # тот же код на dev; должен вернуть числа E10
+$P final/final_step2.py         # единственный тестовый запуск (сделан один раз; не запускать снова для настройки)
+$P final/compare_gaia.py        # попарное сравнение с сохранёнными ошибками Gaia по тестовым окнам
+$P report/build_final.py</pre>
+    <p class="note">Скрипт сборки пишет <code>report/final.html</code> (английская версия) и <code>report/final_ru.html</code> (русская).</p></details>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.getAttribute('data-tip');
+    tip.hidden = false;
+    var x = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  });
+})();
+</script>
