@@ -2,7 +2,7 @@
 results/gaia_summary.json, so the one-page report builds from this repository.
 
 Reads Gaia's saved result files only (exploration E0-E5, filler F1, dev F3,
-test F4, doubled budget F5). Age-input mode, as Gaia's primary arm. Nothing is
+test F4, doubled budget F5), including RMSE by sensor-0 age. Age-input mode, as Gaia's primary arm. Nothing is
 trained or rerun. Run: python final/gaia_summary.py"""
 import hashlib
 import json
@@ -70,6 +70,8 @@ for s in sorted(E0):
              'fill_bias_value': {'forward': bias['forward_fill']['bias'], 'filler': bias['filler']['bias']},
              'fill_mse': {k: {'forward': F4[s]['fill_bias'][MODE][k]['all_sensors']['forward_fill']['mse'],
                               'filler': F4[s]['fill_bias'][MODE][k]['all_sensors']['filler']['mse']} for k in ['block', 'value']}},
+      'by_age': {name: {r['age']: {'n': r['n'], 'e0': r['e0']['rmse'], 'pipeline': r['pipeline']['rmse']} for r in rows}
+                 for name, rows in [('dev_block', f3['by_age_block']), ('test_block', f4['by_age_block']), ('test_value', f4['by_age_value'])]},
       'f5': {k: {'pct_600': f3['relative_to_e0'][k]['pipeline']['pct_change_mse'], 'pct_1200': F5[s]['masks'][k]['pct_change_mse_1200'],
                  'lo_1200': F5[s]['masks'][k]['ci95_1200'][0], 'hi_1200': F5[s]['masks'][k]['ci95_1200'][1]} for k in ['scatter', 'block']},
   })
